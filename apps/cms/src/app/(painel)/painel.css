@@ -119,6 +119,26 @@ body {
   background: rgba(244, 239, 230, 0.14);
 }
 
+.pcms-seletor-modulo__botao--abrindo {
+  cursor: progress;
+}
+
+.pcms-seletor-modulo__botao--abrindo .pcms-seletor-modulo__desc {
+  animation: pcms-seletor-pulso 1.2s ease-in-out infinite;
+}
+
+@keyframes pcms-seletor-pulso {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcms-seletor-modulo__botao--abrindo .pcms-seletor-modulo__desc {
+    animation: none;
+  }
+}
+
 .pcms-seletor-modulo__botao:focus-visible {
   outline: 2px solid var(--pcms-dourado);
   outline-offset: 2px;

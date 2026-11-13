@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import type { ModuloPainel } from "@/lib/cms/telas";
 
@@ -26,9 +27,17 @@ interface SeletorModuloProps {
   mostrarFinanceiro: boolean;
 }
 
-/** Droplist de módulo (workspace switcher) da sidebar do painel. */
+/**
+ * Droplist de módulo (workspace switcher) da sidebar do painel. A troca de
+ * módulo navega dentro de uma transição: a tela atual fica visível e o botão
+ * mostra "Abrindo…" até o módulo novo chegar do servidor (as rotas são
+ * dinâmicas e não têm tela de carregamento própria).
+ */
 export function SeletorModulo({ modulo, mostrarCrm, mostrarFinanceiro }: SeletorModuloProps) {
   const [aberto, setAberto] = useState(false);
+  const router = useRouter();
+  const [abrindo, iniciarTransicao] = useTransition();
+  const [destino, setDestino] = useState<ModuloPainel | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const botaoRef = useRef<HTMLButtonElement>(null);
 
@@ -54,20 +63,34 @@ export function SeletorModulo({ modulo, mostrarCrm, mostrarFinanceiro }: Seletor
   const opcoes = OPCOES.filter((o) => (o.id !== "crm" || mostrarCrm) && (o.id !== "financeiro" || mostrarFinanceiro));
   const atual = opcoes.find((o) => o.id === modulo);
   if (!atual) return null;
+  const alvo = abrindo ? opcoes.find((o) => o.id === destino) : undefined;
+
+  function trocar(e: React.MouseEvent<HTMLAnchorElement>, o: OpcaoModulo) {
+    setAberto(false);
+    // Ctrl/Cmd/Shift/clique do meio seguem o comportamento normal do link (nova aba/janela).
+    if (o.id === modulo || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setDestino(o.id);
+    iniciarTransicao(() => router.push(o.href));
+  }
 
   return (
     <div className="pcms-seletor-modulo" ref={raiz}>
       <button
         type="button"
-        className="pcms-seletor-modulo__botao"
+        className={`pcms-seletor-modulo__botao${alvo ? " pcms-seletor-modulo__botao--abrindo" : ""}`}
         aria-haspopup="menu"
         aria-expanded={aberto}
+        aria-busy={alvo ? true : undefined}
+        disabled={Boolean(alvo)}
         onClick={() => setAberto((v) => !v)}
         ref={botaoRef}
       >
         <span className="pcms-seletor-modulo__textos">
-          <span className="pcms-seletor-modulo__modulo">{atual.rotulo}</span>
-          <span className="pcms-seletor-modulo__desc">{atual.descricao}</span>
+          <span className="pcms-seletor-modulo__modulo">{alvo ? alvo.rotulo : atual.rotulo}</span>
+          <span className="pcms-seletor-modulo__desc" role="status">
+            {alvo ? "Abrindo…" : atual.descricao}
+          </span>
         </span>
         <svg viewBox="0 0 24 24" aria-hidden="true" className="pcms-seletor-modulo__seta">
           <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -82,7 +105,7 @@ export function SeletorModulo({ modulo, mostrarCrm, mostrarFinanceiro }: Seletor
               href={o.href}
               className={`pcms-seletor-modulo__opcao${o.id === modulo ? " pcms-seletor-modulo__opcao--ativa" : ""}`}
               aria-current={o.id === modulo ? "page" : undefined}
-              onClick={() => setAberto(false)}
+              onClick={(e) => trocar(e, o)}
             >
               <span className="pcms-seletor-modulo__modulo">{o.rotulo}</span>
               <span className="pcms-seletor-modulo__desc">{o.descricao}</span>
