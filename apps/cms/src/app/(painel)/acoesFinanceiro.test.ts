@@ -34,12 +34,14 @@ const escrita = {
   salvarCustoFin: vi.fn(okId),
   salvarPagamentoFin: vi.fn(okId),
   salvarContaFin: vi.fn(okId),
+  salvarMovimentoFin: vi.fn(okId),
   excluirEventoFin: vi.fn(okId),
   excluirReceitaFin: vi.fn(okId),
   excluirFaturamentoFin: vi.fn(okId),
   excluirCustoFin: vi.fn(okId),
   excluirPagamentoFin: vi.fn(okId),
   excluirContaFin: vi.fn(okId),
+  excluirMovimentoFin: vi.fn(okId),
 };
 vi.mock("@/lib/financeiro/escrita", () => escrita);
 const lerHistoricoFinMock = vi.fn(async () => []);
@@ -68,6 +70,7 @@ const exclusoes = () => [
   acoes.excluirCustoFinAcao("1"),
   acoes.excluirPagamentoFinAcao("1"),
   acoes.excluirContaFinAcao("1"),
+  acoes.excluirMovimentoFinAcao("1"),
 ];
 
 describe("acoesFinanceiro — exclusão", () => {
@@ -81,6 +84,17 @@ describe("acoesFinanceiro — exclusão", () => {
     for (const r of await Promise.all(exclusoes())) expect(r).toEqual({ ok: true, id: "1" });
     expect(escrita.excluirReceitaFin).toHaveBeenCalledWith("1", ADMIN);
     expect(revalidatePathMock).toHaveBeenCalledWith("/financeiro");
+  });
+});
+
+describe("acoesFinanceiro — caixa", () => {
+  it("movimento exige fin.caixa; conta também aceita fin.caixa", async () => {
+    obterUsuarioAutenticadoMock.mockResolvedValue(com("fin.receber", "fin.pagar", "fin.eventos"));
+    expect(await acoes.salvarMovimentoFinAcao(null, {} as never)).toEqual(RECUSADO);
+    expect(escrita.salvarMovimentoFin).not.toHaveBeenCalled();
+    obterUsuarioAutenticadoMock.mockResolvedValue(com("fin.caixa"));
+    expect((await acoes.salvarMovimentoFinAcao(null, {} as never)).ok).toBe(true);
+    expect((await acoes.salvarContaFinAcao(null, {} as never)).ok).toBe(true);
   });
 });
 

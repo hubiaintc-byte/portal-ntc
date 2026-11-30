@@ -4,6 +4,7 @@ import type {
   DadosContaFin,
   DadosCustoFin,
   DadosEventoFin,
+  DadosMovimentoFin,
   DadosFaturamentoFin,
   DadosPagamentoFin,
   DadosReceitaFin,
@@ -33,6 +34,7 @@ const COLECOES = [
   "fin-custos",
   "fin-pagamentos",
   "fin-contas",
+  "fin-movimentos",
   "eventos-comerciais",
 ] as const;
 
@@ -308,6 +310,55 @@ describe("custo, pagamento e conta", () => {
     const d: DadosContaFin = { nome: "BB", tipo: "Conta corrente", banco: "001", agencia: "1", numero: "2", saldoInicial: 0, dataSaldoInicial: "2026-11-01", ativa: true, observacao: "" };
     expect((await escrita.salvarContaFin(null, d, usuario)).ok).toBe(true);
     expect(banco.payload.create.mock.calls[0]?.[0]).toMatchObject({ collection: "fin-contas", data: d });
+  });
+});
+
+describe("movimento", () => {
+  const contas = [{ id: 1, nome: "A", saldoInicial: 1000, dataSaldoInicial: "2026-01-01" }, { id: 2, nome: "B", saldoInicial: 0, dataSaldoInicial: "2026-01-01" }];
+  const avulso: DadosMovimentoFin = { data: "2026-11-02", tipo: "Ajuste/avulso", contaId: "1", contaDestinoId: "", valor: -30, descricao: "Tarifa", categoria: "Tarifas", centroCusto: "", classificado: false, observacao: "" };
+  const transf: DadosMovimentoFin = { ...avulso, tipo: "Transferência", contaDestinoId: "2", valor: 100, descricao: "T", categoria: "", classificado: true };
+
+  it("grava avulso relendo o livro, com destino nulo", async () => {
+    const banco = bancoFalso({ "fin-contas": contas });
+    const r = await escrita.salvarMovimentoFin(null, avulso, usuario);
+    expect(r.ok).toBe(true);
+    expect(banco.payload.create.mock.calls[0]?.[0]).toMatchObject({
+      collection: "fin-movimentos",
+      data: { conta: 1, contaDestino: null, valor: -30, classificado: false, categoria: "Tarifas" },
+    });
+  });
+
+  it("transferência grava destino, classificado true e sem categoria", async () => {
+    const banco = bancoFalso({ "fin-contas": contas });
+    expect((await escrita.salvarMovimentoFin(null, { ...transf, categoria: "x", centroCusto: "y", classificado: false }, usuario)).ok).toBe(true);
+    expect(banco.payload.create.mock.calls[0]?.[0].data).toMatchObject({ conta: 1, contaDestino: 2, classificado: true, categoria: "", centroCusto: "" });
+  });
+
+  it("editar transferência para avulso grava destino nulo", async () => {
+    const banco = bancoFalso({
+      "fin-contas": contas,
+      "fin-movimentos": [{ id: 7, data: "2026-11-02", tipo: "Transferência", conta: 1, contaDestino: 2, valor: 100, descricao: "T" }],
+    });
+    expect((await escrita.salvarMovimentoFin("7", avulso, usuario)).ok).toBe(true);
+    expect(banco.payload.update.mock.calls[0]?.[0]).toMatchObject({ collection: "fin-movimentos", id: 7, data: { contaDestino: null } });
+  });
+
+  it("recusa com a mensagem do validador sem gravar", async () => {
+    const banco = bancoFalso({ "fin-contas": contas });
+    const r = await escrita.salvarMovimentoFin(null, { ...avulso, descricao: "" }, usuario);
+    expect(r.ok).toBe(false);
+    expect(banco.escritas()).toEqual([]);
+  });
+
+  it("id inválido é DADOS_INVALIDOS", async () => {
+    expect(await escrita.salvarMovimentoFin("007", avulso, usuario)).toEqual({ ok: false, erro: "Dados do formulário inválidos." });
+    expect(await escrita.excluirMovimentoFin({} as never, usuario)).toEqual({ ok: false, erro: "Dados do formulário inválidos." });
+  });
+
+  it("exclui sem regra de bloqueio", async () => {
+    const banco = bancoFalso({ "fin-contas": contas, "fin-movimentos": [{ id: 7, data: "2026-11-02", tipo: "Ajuste/avulso", conta: 1, valor: -3, descricao: "x" }] });
+    expect(await escrita.excluirMovimentoFin("7", usuario)).toEqual({ ok: true, id: "7" });
+    expect(banco.payload.delete.mock.calls[0]?.[0]).toMatchObject({ collection: "fin-movimentos", id: 7 });
   });
 });
 

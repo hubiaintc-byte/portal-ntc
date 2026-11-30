@@ -7,6 +7,7 @@ import type {
   DadosCustoFin,
   DadosEventoFin,
   DadosFaturamentoFin,
+  DadosMovimentoFin,
   DadosPagamentoFin,
   DadosReceitaFin,
   EtapaReceita,
@@ -24,6 +25,7 @@ import {
   excluirCustoFin,
   excluirEventoFin,
   excluirFaturamentoFin,
+  excluirMovimentoFin,
   excluirPagamentoFin,
   excluirReceitaFin,
   salvarContaFin,
@@ -31,6 +33,7 @@ import {
   salvarEtapasFin,
   salvarEventoFin,
   salvarFaturamentoFin,
+  salvarMovimentoFin,
   salvarPagamentoFin,
   salvarReceitaFin,
   type ResultadoFin,
@@ -47,8 +50,9 @@ import { ehSlugFin, TELAS_LEITURA_FIN, telasDoHistoricoFin, temCorporativo } fro
 
 const TELAS_EVENTO: readonly TelaPainel[] = ["fin.eventos"];
 const TELAS_RECEITA: readonly TelaPainel[] = ["fin.eventos", "fin.receber"];
+const TELAS_CAIXA: readonly TelaPainel[] = ["fin.caixa"];
 const TELAS_CUSTO: readonly TelaPainel[] = ["fin.eventos", "fin.pagar"];
-const TELAS_CONTA: readonly TelaPainel[] = ["fin.receber", "fin.pagar"];
+const TELAS_CONTA: readonly TelaPainel[] = ["fin.receber", "fin.pagar", "fin.caixa"];
 
 
 const RECUSADO = { ok: false, erro: "Sessão expirada ou sem permissão para esta ação." } as const;
@@ -100,6 +104,10 @@ export async function salvarContaFinAcao(id: string | null, dados: DadosContaFin
   return executar(await comTela(TELAS_CONTA), (u) => salvarContaFin(id, dados, u));
 }
 
+export async function salvarMovimentoFinAcao(id: string | null, dados: DadosMovimentoFin): Promise<ResultadoFin> {
+  return executar(await comTela(TELAS_CAIXA), (u) => salvarMovimentoFin(id, dados, u));
+}
+
 // ------------------------------------------------------------ exclusões
 
 export async function excluirEventoFinAcao(id: string): Promise<ResultadoFin> {
@@ -124,6 +132,10 @@ export async function excluirPagamentoFinAcao(id: string): Promise<ResultadoFin>
 
 export async function excluirContaFinAcao(id: string): Promise<ResultadoFin> {
   return executar(await obterAdministradorAutenticado(), (u) => excluirContaFin(id, u));
+}
+
+export async function excluirMovimentoFinAcao(id: string): Promise<ResultadoFin> {
+  return executar(await obterAdministradorAutenticado(), (u) => excluirMovimentoFin(id, u));
 }
 
 // ------------------------------------------------------------ histórico
