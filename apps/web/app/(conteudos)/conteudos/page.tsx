@@ -47,6 +47,19 @@ const DESTAQUE_TEXTO_EM_BREVE = "Em breve · curadoria em andamento";
 const DESTAQUE_TEXTO_LER = "Ler conteúdo";
 
 /**
+ * Capa de reserva para destaque sem imagem: a marca NTC sobre um fundo da
+ * paleta. As variantes se alternam pela ordem entre os destaques sem foto,
+ * para dois cards vizinhos nunca saírem com a mesma capa. Os SVGs são do kit
+ * oficial (arquivos-fonte/marca-ntc-pacote-oficial), sem o fundo embutido.
+ */
+const CAPAS_RESERVA = [
+  { variante: "creme", logo: "/img/logos/capa-reserva/grupo-colorida.svg" },
+  { variante: "oxford", logo: "/img/logos/capa-reserva/grupo-branca.svg" },
+  { variante: "noite", logo: "/img/logos/capa-reserva/ntc-dourada.svg" },
+  { variante: "ivory", logo: "/img/logos/capa-reserva/ntc-colorida.svg" },
+] as const;
+
+/**
  * Página /conteudos — porta literal de 28_Pagina_Conteudos_v1.html.
  *
  * Estrutura (espelho do <main id="main"> do protótipo):
@@ -72,6 +85,11 @@ export default async function ConteudosPage() {
     listarConteudosPublicados(),
     listarDestaques(),
   ]);
+
+  let semFoto = 0;
+  const capasReserva = destaques.map((d) =>
+    d.imagemUrl ? null : CAPAS_RESERVA[semFoto++ % CAPAS_RESERVA.length],
+  );
 
   return (
     <>
@@ -187,16 +205,30 @@ export default async function ConteudosPage() {
               <p className="intro">{DESTAQUES_HEAD.intro}</p>
             </div>
             <div className="cont-featured-list fade-in">
-              {destaques.map((d) => (
+              {destaques.map((d, i) => {
+                const reserva = capasReserva[i];
+                return (
                 <article
                   key={d.id}
                   className="cont-featured-card"
                   data-vert={d.vert}
                 >
                   <div
-                    className="cont-featured-figura"
+                    className={
+                      reserva
+                        ? `cont-featured-figura is-reserva is-${reserva.variante}`
+                        : "cont-featured-figura"
+                    }
                     style={d.imagemUrl ? fundoResponsivo(d.imagemUrl) : undefined}
                   >
+                    {reserva && (
+                      <img
+                        className="cont-featured-figura-logo"
+                        src={reserva.logo}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                    )}
                     <span className="cont-featured-figura-tag">{d.tipoLabel}</span>
                   </div>
                   <div className="cont-featured-body">
@@ -221,7 +253,8 @@ export default async function ConteudosPage() {
                     )}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>

@@ -568,7 +568,28 @@ h1, h2, h3, h4 { font-family: var(--font-serif); color: var(--tinta); margin: 0;
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(135deg, rgba(11, 23, 38, 0.10) 0%, transparent 55%);
 }
+/* Capa de reserva (destaque sem imagem): marca NTC sobre fundo da paleta. */
+.cont-featured-figura.is-reserva {
+  display: flex; align-items: center; justify-content: center;
+  filter: none;
+}
+.cont-featured-figura.is-creme  { background-color: var(--pergaminho); }
+.cont-featured-figura.is-oxford { background-color: var(--oxford); }
+.cont-featured-figura.is-noite  { background-color: var(--noite); }
+.cont-featured-figura.is-ivory  { background-color: var(--ivory); }
+.cont-featured-figura.is-oxford::after,
+.cont-featured-figura.is-noite::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 55%);
+}
+.cont-featured-figura-logo {
+  position: relative; z-index: 1;
+  width: min(52%, 300px); height: auto;
+  display: block;
+}
+.cont-featured-figura.is-noite .cont-featured-figura-logo,
+.cont-featured-figura.is-ivory .cont-featured-figura-logo { width: min(44%, 250px); }
 .cont-featured-figura-tag {
+  z-index: 2;
   position: absolute; left: var(--space-3); top: var(--space-3);
   padding: 6px 12px;
   background: rgba(244, 241, 232, 0.92);
