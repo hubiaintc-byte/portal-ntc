@@ -351,7 +351,7 @@ describe("movimento", () => {
   });
 
   it("id inválido é DADOS_INVALIDOS", async () => {
-    expect(await escrita.salvarMovimentoFin("007", avulso, usuario)).toEqual({ ok: false, erro: "Dados do formulário inválidos." });
+    expect(await escrita.salvarMovimentoFin("abc", avulso, usuario)).toEqual({ ok: false, erro: "Dados do formulário inválidos." });
     expect(await escrita.excluirMovimentoFin({} as never, usuario)).toEqual({ ok: false, erro: "Dados do formulário inválidos." });
   });
 
