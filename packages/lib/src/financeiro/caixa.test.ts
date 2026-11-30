@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extrato, projecaoCaixa, saldosPorConta } from "./consolidado";
+import { consolidado, corpAlerts, extrato, projecaoCaixa, saldosPorConta } from "./consolidado";
 import { addDias } from "./periodos";
 import type { ContaFin, FaturamentoFin, LivroFinanceiro, MovimentoFin, PagamentoFin } from "./tipos";
 
@@ -69,5 +69,31 @@ describe("addDias", () => {
   it("atravessa mês e ano", () => {
     expect(addDias("2026-12-25", 10)).toBe("2027-01-04");
     expect(addDias("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
+
+describe("consolidado e movimentações", () => {
+  const livro = livroCom([transf("MV-1", "C1", "C2", 500), mov({ id: "MV-2", valor: 300 }), mov({ id: "MV-3", valor: -100 })]);
+  const filtro = (escopo: string) => ({ periodo: "all", escopo }) as never;
+
+  it("entradas/saídas do período excluem transferências", () => {
+    const c = consolidado(filtro("all"), livro, "2026-07-15");
+    expect(c.entradas).toBe(300);
+    expect(c.saidas).toBe(100);
+  });
+
+  it("filtro com escopo ≠ all deixa os movimentos de fora; all os inclui", () => {
+    const c = consolidado(filtro("corporativo"), livro, "2026-07-15");
+    expect(c.entradas).toBe(0);
+    expect(c.saidas).toBe(0);
+  });
+});
+
+describe("corpAlerts: movimentação sem classificação", () => {
+  it("soma o módulo dos avulsos não classificados", () => {
+    const l = livroCom([mov({ id: "A", valor: -10000, classificado: false }), mov({ id: "B", valor: 30000, classificado: false }), mov({ id: "C", valor: 5, classificado: true })]);
+    expect(corpAlerts(l, "2026-07-15")).toEqual([
+      { severidade: "Atenção", titulo: "Movimentação de caixa sem classificação econômica", detalhe: "2 lançamento(s) a identificar", valor: 40000, destino: "caixa", corporativo: true },
+    ]);
   });
 });

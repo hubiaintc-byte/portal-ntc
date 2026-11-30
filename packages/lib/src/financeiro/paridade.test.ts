@@ -157,11 +157,9 @@ describe("paridade com o protótipo FIN-05 (consolidado, caixa, alertas corporat
     for (const e of esperado) expect(projecaoCaixa(fx.db, e.dias as number, fx.hoje)).toEqual(e);
   });
 
-  it("corpAlerts (sem competências; alerta de movimentação sem classificação fica para a tela Caixa)", async () => {
+  it("corpAlerts (sem competências em fechamento)", async () => {
     const { corpAlerts } = await import("./consolidado");
     const esperado = (fx.saidas.corpAlerts as unknown as { sev: string; titulo: string; detalhe: string; valor: number | null; go: string }[])
-      // "Movimentação de caixa sem classificação econômica": entra na lib com a tela Caixa (spec fase 2 §6, corpAlerts).
-      .filter((a) => a.titulo !== "Movimentação de caixa sem classificação econômica")
       .map((a) => ({
       severidade: a.sev, titulo: a.titulo, detalhe: a.detalhe, valor: a.valor, destino: a.go.replace("#/", ""),
     }));

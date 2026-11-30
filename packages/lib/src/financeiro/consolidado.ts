@@ -279,11 +279,11 @@ export interface AlertaCorporativo {
   titulo: string;
   detalhe: string;
   valor: Centavos | null;
-  destino: "receber" | "pagar" | "resultado";
+  destino: "receber" | "pagar" | "resultado" | "caixa";
   corporativo: true;
 }
 
-/** Fase 1: sem movimentos não classificados e sem competências em fechamento. */
+/** Alertas corporativos; inclui movimentação de caixa sem classificação. Sem competências em fechamento (fora da fase 2). */
 export function corpAlerts(livro: LivroFinanceiro, hoje: string): AlertaCorporativo[] {
   const out: AlertaCorporativo[] = [];
   const add = (severidade: Severidade, titulo: string, detalhe: string, valor: Centavos | null, destino: AlertaCorporativo["destino"]) =>
@@ -299,6 +299,16 @@ export function corpAlerts(livro: LivroFinanceiro, hoje: string): AlertaCorporat
   if (venc.length) add("Vencido", "Obrigação corporativa vencida", `${venc.length} título(s) sem baixa`, soma(venc, ({ x }) => x.saldo), "pagar");
   const aberto = pagCorp.filter(({ x }) => x.saldo > 0 && !x.vencido);
   if (aberto.length) add("Pendente", "Obrigações corporativas em aberto", `${aberto.length} título(s) a vencer`, soma(aberto, ({ x }) => x.saldo), "pagar");
+  const naoClass = livro.movimentos.filter((m) => m.classificado === false);
+  if (naoClass.length) {
+    add(
+      "Atenção",
+      "Movimentação de caixa sem classificação econômica",
+      `${naoClass.length} lançamento(s) a identificar`,
+      soma(naoClass, (m) => Math.abs(m.valor)),
+      "caixa",
+    );
+  }
   const compart = livro.custos.filter((c) => c.compartilhada);
   if (compart.length) {
     add(

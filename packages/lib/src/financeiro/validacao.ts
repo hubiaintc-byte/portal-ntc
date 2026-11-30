@@ -1,7 +1,8 @@
+import { saldosPorConta } from "./consolidado";
 import { custoPrevisto } from "./custos";
 import { formatarReais } from "./dinheiro";
 import { isContratada, valorBruto, valorReceita } from "./receitas";
-import type { Centavos, ContaFin, CustoFin, EtapaReceita, EventoFin, FaturamentoFin, LivroFinanceiro, PagamentoFin, ReceitaFin } from "./tipos";
+import type { Centavos, ContaFin, CustoFin, EtapaReceita, EventoFin, FaturamentoFin, LivroFinanceiro, MovimentoFin, PagamentoFin, ReceitaFin } from "./tipos";
 
 /**
  * Validações dos lançamentos, portadas de `Service.validateEvento`/`save*`/`delete*`
@@ -234,7 +235,47 @@ export function validarConta(d: DadosContaFin): ResultadoValidacao {
 
 /** Movimentos não existem na Fase 1: só faturamentos e pagamentos usam a conta. */
 export function podeExcluirConta(id: string, livro: LivroFinanceiro): ResultadoValidacao {
-  const k = livro.faturamentos.filter((f) => f.contaId === id).length + livro.pagamentos.filter((p) => p.contaId === id).length;
+  const k =
+    livro.faturamentos.filter((f) => f.contaId === id).length +
+    livro.pagamentos.filter((p) => p.contaId === id).length +
+    livro.movimentos.filter((m) => m.contaId === id || m.contaDestinoId === id).length;
   return req(k === 0, `Esta conta possui ${k} movimentação(ões) vinculada(s). Inative-a em vez de excluí-la.`, "");
 }
 
+
+// ------------------------------------------------------------- movimento
+
+export type DadosMovimentoFin = Omit<MovimentoFin, "id">;
+
+/**
+ * `saveMovimento` do protótipo. Ao editar (`idAtual`), o saldo da origem é o do livro
+ * SEM a própria movimentação, para a transferência não contar contra si mesma.
+ */
+export function validarMovimento(d: DadosMovimentoFin, livro: LivroFinanceiro, idAtual: string | null): ResultadoValidacao {
+  const existe = (id: string) => livro.contas.some((c) => c.id === id);
+  const transferencia = d.tipo === "Transferência";
+  return primeira([
+    () => req(d.data, "Informe a data da movimentação.", "data"),
+    () => req(d.tipo, "Selecione o tipo de movimentação.", "tipo"),
+    () => req(d.contaId, "Selecione a conta de origem.", "contaId"),
+    () => req(existe(d.contaId), "Conta de origem inexistente.", "contaId"),
+    () => req(!vazio(d.descricao), "Informe a descrição.", "descricao"),
+    () =>
+      transferencia
+        ? primeira([
+            () => req(n(d.valor) > 0, "Informe um valor positivo para a transferência.", "valor"),
+            () => req(d.contaDestinoId, "Selecione a conta de destino.", "contaDestinoId"),
+            () => req(d.contaDestinoId !== d.contaId, "A conta de destino deve ser diferente da origem.", "contaDestinoId"),
+            () => req(existe(d.contaDestinoId), "Conta de destino inexistente.", "contaDestinoId"),
+            () => {
+              const sem = { ...livro, movimentos: livro.movimentos.filter((m) => m.id !== idAtual) };
+              const saldo = saldosPorConta(sem).find((x) => x.conta.id === d.contaId);
+              return req(!saldo || saldo.saldo - n(d.valor) >= 0, "A transferência deixaria a conta de origem com saldo negativo.", "valor");
+            },
+          ])
+        : primeira([
+            () => req(n(d.valor) !== 0, "Informe o valor (positivo para entrada, negativo para saída).", "valor"),
+            () => req(!d.contaDestinoId, "Conta de destino só se aplica a transferências.", "contaDestinoId"),
+          ]),
+  ]);
+}

@@ -110,7 +110,8 @@ export function TelaVisaoExecutiva({
   const destinoDe = (a: Alerta): (() => void) | undefined => {
     if ("corporativo" in a) {
       const destino = (a as AlertaCorporativo).destino;
-      if (destino === "resultado" || !tem(destino)) return undefined;
+      // "caixa" ainda sem tela de destino (a Task 6 liga o link).
+      if (destino === "resultado" || destino === "caixa" || !tem(destino)) return undefined;
       return () => irPara(destino);
     }
     if (!tem("eventos")) return undefined;
