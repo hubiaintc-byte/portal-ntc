@@ -8,6 +8,8 @@ import { mostraModuloCrm, navFinVisivel, telaInicialFin, type TelaFinId } from "
 import type { AcessoPainel, CapacidadesPainel } from "@/lib/cms/telas";
 
 import { ShellPainel, type GrupoNav } from "../shell/ShellPainel";
+import { FILTROS_CAIXA_INICIAIS, type FiltrosCaixa } from "./caixa/dadosCaixa";
+import { TelaCaixa } from "./caixa/TelaCaixa";
 import { AreaEvento, EventoNaoEncontrado } from "./eventos/AreaEvento";
 import { aplicarFiltrosRecebidos, ESTADO_LISTA_INICIAL, type EstadoListaEventos } from "./eventos/dadosEventos";
 import { TelaEventos } from "./eventos/TelaEventos";
@@ -161,6 +163,8 @@ export function ShellFinanceiro({
   const [filtrosReceber, setFiltrosReceber] = useState<FiltrosReceber>(FILTROS_RECEBER_INICIAIS);
   // Recorte de Pagar (filtros e busca), como o `UI.pag`.
   const [filtrosPagar, setFiltrosPagar] = useState<FiltrosPagar>(FILTROS_PAGAR_INICIAIS);
+  // Recorte do extrato do Caixa (conta, período, tipo, busca), como o `UI.caixa`.
+  const [filtrosCaixa, setFiltrosCaixa] = useState<FiltrosCaixa>(FILTROS_CAIXA_INICIAIS);
   // Raiz `.fin05` para os portais das camadas fixas (gaveta, menus, toasts).
   const [raiz, setRaiz] = useState<HTMLDivElement | null>(null);
   // Toasts no casco: um "Evento criado" sobrevive à navegação para a área do evento.
@@ -236,6 +240,9 @@ export function ShellFinanceiro({
           )}
           {estado.tela === "pagar" && (
             <TelaPagar {...props} filtros={filtrosPagar} aoMudarFiltros={setFiltrosPagar} />
+          )}
+          {estado.tela === "caixa" && (
+            <TelaCaixa {...props} filtros={filtrosCaixa} aoMudarFiltros={setFiltrosCaixa} />
           )}
         </div>
       </div>

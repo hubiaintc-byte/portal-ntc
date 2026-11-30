@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import type { ContaFin, LivroFinanceiro, MovimentoFin, PagamentoFin, FaturamentoFin } from "@ntc/lib";
 
 import {
+  algumFiltroCaixa,
   colunasCsvExtrato,
+  comTipoMovimento,
+  dadosDoMovimento,
+  descricaoMovimentoSalvo,
+  formMovimento,
+  graficoSaldoMensal,
+  rotuloSaldoExtrato,
+  saldosCorridos,
   inicioPeriodo,
   linhasExtratoCaixa,
   naoClassificadas,
@@ -105,5 +113,62 @@ describe("serieSaldoMensal / naoClassificadas / CSV", () => {
     const ls = linhasExtratoCaixa(livro, F0);
     expect(ls.map((l) => cols[4]!.valor(l))).toEqual(["CORPORATIVO", "EV-1", "INTERNA", "INTERNA", "CORPORATIVO"]);
     expect(cols[3]!.valor(ls[0]!)).toBe("Corrente");
+  });
+});
+
+describe("gaveta de movimentação", () => {
+  it("nova: hoje, transferência, primeira conta, classificada", () => {
+    const f = formMovimento(null, livro.contas, "2026-11-30");
+    expect(f).toMatchObject({ tipo: "Transferência", data: "2026-11-30", contaId: "CT-1", contaDestinoId: "", classificado: true, valor: 0 });
+  });
+  it("sem contas, origem vazia", () => {
+    expect(formMovimento(null, [], "2026-11-30").contaId).toBe("");
+  });
+  it("trocar para avulso limpa o destino; voltar para transferência não inventa", () => {
+    const f = { ...formMovimento(null, livro.contas, "2026-11-30"), contaDestinoId: "CT-2" };
+    expect(comTipoMovimento(f, "Ajuste/avulso").contaDestinoId).toBe("");
+    expect(comTipoMovimento(f, "Transferência").contaDestinoId).toBe("CT-2");
+  });
+  it("transferência não leva classificação, centro nem categoria; avulso não leva destino", () => {
+    const base = formMovimento(mov({ classificado: false, centroCusto: "ADM", categoria: " Tarifa ", contaDestinoId: "CT-2", descricao: " x " }), livro.contas, "2026-11-30");
+    expect(dadosDoMovimento(base)).toMatchObject({ tipo: "Ajuste/avulso", contaDestinoId: "", classificado: false, centroCusto: "ADM", categoria: "Tarifa", descricao: "x" });
+    expect(dadosDoMovimento({ ...base, tipo: "Transferência", contaDestinoId: "CT-2" })).toMatchObject({
+      contaDestinoId: "CT-2", classificado: true, centroCusto: "", categoria: "",
+    });
+    expect(dadosDoMovimento({ ...base, valor: null }).valor).toBe(0);
+  });
+  it("aviso com o valor absoluto", () => {
+    const d = dadosDoMovimento(formMovimento(mov({ valor: -123456, descricao: "Tarifa" }), livro.contas, "2026-11-30"));
+    expect(descricaoMovimentoSalvo("7", d)).toBe("7 · Tarifa · R$ 1.234,56");
+  });
+});
+
+describe("extrato na tela", () => {
+  it("rótulo da coluna de saldo", () => {
+    expect(rotuloSaldoExtrato("all")).toBe("Saldo acumulado");
+    expect(rotuloSaldoExtrato("avulso")).toBe("Acumulado parcial");
+  });
+  it("saldo corrido parte do saldo inicial do recorte", () => {
+    const l = linhasExtratoCaixa(livro, F0);
+    const r = resumoExtrato(livro, F0, l);
+    const s = saldosCorridos(r.saldoInicial, l);
+    expect(s[s.length - 1]).toBe(r.saldoFinal);
+    expect(saldosCorridos(10, [])).toEqual([]);
+  });
+  it("algum filtro ignora a busca", () => {
+    expect(algumFiltroCaixa(F0)).toBe(false);
+    expect(algumFiltroCaixa({ ...F0, q: "x" })).toBe(false);
+    expect(algumFiltroCaixa({ ...F0, conta: "CT-1" })).toBe(true);
+  });
+});
+
+describe("graficoSaldoMensal", () => {
+  it("barras somam a diferença entre saldos; linha é o acumulado", () => {
+    const g = graficoSaldoMensal(livro);
+    const { saldos } = serieSaldoMensal(livro);
+    expect(g.series[1]!.valores).toEqual(saldos);
+    const somaBarras = g.series[0]!.valores.reduce((a, b) => a + b, 0);
+    expect(150000 + somaBarras).toBe(saldos[saldos.length - 1]);
+    expect(graficoSaldoMensal(vazio).labels).toEqual([]);
   });
 });

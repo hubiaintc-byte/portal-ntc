@@ -1,14 +1,18 @@
 import {
   extrato,
+  formatarReais,
   gerarCsv,
   inPeriod,
+  rotuloMes,
   type Centavos,
   type ColunaCsv,
   type ContaFin,
+  type DadosMovimentoFin,
   type LinhaExtrato,
   type LivroFinanceiro,
   type MovimentoFin,
   type Periodo,
+  type SerieGrafico,
 } from "@ntc/lib";
 
 import { dataCurta } from "../ui/formato";
@@ -99,6 +103,22 @@ export function serieSaldoMensal(livro: LivroFinanceiro): { meses: string[]; sal
   return { meses, saldos: meses.map((k) => (acc += porMes[k] ?? 0)) };
 }
 
+/**
+ * `Charts.combo` de "Evolução do saldo consolidado": barras = movimentação do
+ * mês, linha = saldo acumulado (só os meses com lançamento, como no protótipo).
+ */
+export function graficoSaldoMensal(livro: LivroFinanceiro): SerieGrafico {
+  const { meses, saldos } = serieSaldoMensal(livro);
+  const ini = soma(livro.contas, (c) => n(c.saldoInicial));
+  return {
+    labels: meses.map(rotuloMes),
+    series: [
+      { nome: "Movimentação do mês", valores: saldos.map((s, i) => s - (i ? saldos[i - 1]! : ini)), tipo: "barra" },
+      { nome: "Saldo acumulado", valores: saldos, tipo: "linha" },
+    ],
+  };
+}
+
 export const naoClassificadas = (livro: LivroFinanceiro): MovimentoFin[] =>
   livro.movimentos.filter((m) => m.classificado === false);
 
@@ -120,3 +140,96 @@ export const csvExtrato = (contas: ContaFin[], linhas: LinhaExtrato[]): string =
   gerarCsv(colunasCsvExtrato(contas), linhas);
 
 export const NOME_CSV_EXTRATO = "NTC_FIN05_extrato_caixa.csv";
+
+// ---------------------------------------------------------- gaveta de movimentação
+
+export type TipoMovimento = MovimentoFin["tipo"];
+
+/** Valores do formulário (`openMovimentoDrawer`); o valor é `null` enquanto vazio/inválido. */
+export interface FormMovimento {
+  tipo: TipoMovimento;
+  data: string;
+  valor: Centavos | null;
+  contaId: string;
+  contaDestinoId: string;
+  descricao: string;
+  classificado: boolean;
+  centroCusto: string;
+  categoria: string;
+  observacao: string;
+}
+
+/** Nova: hoje, "Transferência", primeira conta, classificada (o `v` do protótipo). */
+export function formMovimento(m: MovimentoFin | null, contas: readonly ContaFin[], hoje: string): FormMovimento {
+  if (m)
+    return {
+      tipo: m.tipo,
+      data: m.data,
+      valor: n(m.valor),
+      contaId: m.contaId,
+      contaDestinoId: m.contaDestinoId,
+      descricao: m.descricao,
+      classificado: m.classificado !== false,
+      centroCusto: m.centroCusto,
+      categoria: m.categoria,
+      observacao: m.observacao,
+    };
+  return {
+    tipo: "Transferência",
+    data: hoje,
+    valor: 0,
+    contaId: contas[0]?.id ?? "",
+    contaDestinoId: "",
+    descricao: "",
+    classificado: true,
+    centroCusto: "",
+    categoria: "",
+    observacao: "",
+  };
+}
+
+/** Trocar o tipo: avulso nunca leva destino (o protótipo zera `contaDestinoId`). */
+export function comTipoMovimento(f: FormMovimento, tipo: TipoMovimento): FormMovimento {
+  return { ...f, tipo, contaDestinoId: tipo === "Transferência" ? f.contaDestinoId : "" };
+}
+
+export function dadosDoMovimento(f: FormMovimento): DadosMovimentoFin {
+  const transferencia = f.tipo === "Transferência";
+  return {
+    data: f.data,
+    tipo: f.tipo,
+    contaId: f.contaId,
+    contaDestinoId: transferencia ? f.contaDestinoId : "",
+    valor: f.valor ?? 0,
+    descricao: f.descricao.trim(),
+    classificado: transferencia ? true : f.classificado,
+    centroCusto: transferencia ? "" : f.centroCusto,
+    categoria: transferencia ? "" : f.categoria.trim(),
+    observacao: f.observacao,
+  };
+}
+
+/** `okDesc` do protótipo: `id · descrição · |valor|`. */
+export const descricaoMovimentoSalvo = (id: string, d: DadosMovimentoFin): string =>
+  `${id} · ${d.descricao} · ${formatarReais(Math.abs(n(d.valor)))}`;
+
+/** Coluna do saldo do extrato: "Saldo acumulado" só sem filtro de tipo. */
+export const rotuloSaldoExtrato = (tipoMov: string): string =>
+  tipoMov === "all" ? "Saldo acumulado" : "Acumulado parcial";
+
+/** Saldo corrido de cada linha a partir do saldo inicial do recorte. */
+export function saldosCorridos(saldoInicial: Centavos, linhas: readonly LinhaExtrato[]): Centavos[] {
+  let s = saldoInicial;
+  return linhas.map((m) => (s += m.valor));
+}
+
+export const algumFiltroCaixa = (f: FiltrosCaixa): boolean =>
+  f.conta !== "all" || f.periodo !== "all" || f.tipoMov !== "all";
+
+/** Opções do filtro "Tipo" (`FILTER_DEFS.tipoMov`). */
+export const OPCOES_TIPO_MOV: readonly (readonly [string, string])[] = [
+  ["Recebimento", "Recebimentos"],
+  ["Pagamento", "Pagamentos"],
+  ["Transferência", "Transferências"],
+  ["avulso", "Avulsos"],
+];

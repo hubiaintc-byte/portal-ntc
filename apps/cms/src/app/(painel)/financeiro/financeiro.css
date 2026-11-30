@@ -700,4 +700,26 @@
   & :where(button.ws-back) { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
   /* Wizard: campo que o CRM preencheu (só leitura, "Editar no CRM"). */
   & .fld input[readonly] { background: var(--surface-2); color: var(--grafite); }
+
+  /* Caixa (fase 2): cartões de conta financeira (`.acc-*` do protótipo). */
+  & .acc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  & .acc { border: 1px solid var(--line); border-radius: 3px; background: #fff; padding: 16px 18px; }
+  & .acc.off { opacity: .6; }
+  & .acc-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  & .acc-h b { font-size: 14px; color: var(--tinta); }
+  & .acc-v { font-size: 22px; font-weight: 600; color: var(--tinta); white-space: nowrap; }
+  & .acc-v.neg { color: var(--vermelho); }
+  & .acc-l { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--grafite); margin-top: 5px; }
+  & .acc-l .num { white-space: nowrap; }
+  /* Estilos em linha do protótipo, aqui em classe. */
+  & .acc-l.acc-rodape { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--hairline); align-items: center; }
+  & .acc.acc-consolidado { background: var(--azul-50); border-color: var(--azul); }
+  @media (max-width: 560px) {
+    & .acc-v { font-size: 19px; }
+  }
+  /* Extrato: saldo acumulado e pernas de transferência. */
+  & .t td.saldo { font-weight: 600; background: #FAFAF7; }
+  & .t tr.transf td { background: #FBF8F0; }
+  & .t tr.transf td:first-child { box-shadow: inset 3px 0 0 var(--dourado); }
+  & .a-identificar { color: #7A5E0F; }
 }
