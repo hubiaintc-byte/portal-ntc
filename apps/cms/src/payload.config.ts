@@ -21,6 +21,7 @@ import { Especialistas } from "./collections/Especialistas";
 import { Eventos } from "./collections/Eventos";
 import { EventosComerciais } from "./collections/EventosComerciais";
 import { FinContas } from "./collections/financeiro/FinContas";
+import { FinMovimentos } from "./collections/financeiro/FinMovimentos";
 import { FinCustos } from "./collections/financeiro/FinCustos";
 import { FinEventos } from "./collections/financeiro/FinEventos";
 import { FinFaturamentos } from "./collections/financeiro/FinFaturamentos";
@@ -122,6 +123,7 @@ export default buildConfig({
     FinCustos,
     FinPagamentos,
     FinContas,
+    FinMovimentos,
     TentativasAcesso,
     AuditLog,
   ],

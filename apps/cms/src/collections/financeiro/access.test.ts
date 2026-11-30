@@ -5,6 +5,7 @@ import { FinContas } from "./FinContas";
 import { FinCustos } from "./FinCustos";
 import { FinEventos } from "./FinEventos";
 import { FinFaturamentos } from "./FinFaturamentos";
+import { FinMovimentos } from "./FinMovimentos";
 import { FinPagamentos } from "./FinPagamentos";
 import { FinReceitas } from "./FinReceitas";
 
@@ -17,14 +18,14 @@ function pode(c: CollectionConfig, op: Operacao, user: Usuario): unknown {
   return fn({ req: { user } } as never);
 }
 
-const TODAS = [FinEventos, FinReceitas, FinFaturamentos, FinCustos, FinPagamentos, FinContas];
+const TODAS = [FinEventos, FinReceitas, FinFaturamentos, FinCustos, FinPagamentos, FinContas, FinMovimentos];
 const admin: Usuario = { administrador: true };
 const todasTelasFin: Usuario = {
-  telas: ["fin.visao-executiva", "fin.eventos", "fin.receber", "fin.pagar"],
+  telas: ["fin.visao-executiva", "fin.eventos", "fin.receber", "fin.pagar", "fin.caixa"],
 };
 
 describe("access das coleções fin-*", () => {
-  it("slugs são os seis do financeiro", () => {
+  it("slugs são os do financeiro", () => {
     expect(TODAS.map((c) => c.slug)).toEqual([
       "fin-eventos",
       "fin-receitas",
@@ -32,6 +33,7 @@ describe("access das coleções fin-*", () => {
       "fin-custos",
       "fin-pagamentos",
       "fin-contas",
+      "fin-movimentos",
     ]);
   });
 
@@ -95,5 +97,17 @@ describe("guardas de exclusão registradas", () => {
     for (const c of [FinEventos, FinReceitas, FinCustos, FinContas])
       expect(c.hooks?.beforeDelete?.length).toBe(1);
     for (const c of [FinFaturamentos, FinPagamentos]) expect(c.hooks?.beforeDelete).toBeUndefined();
+  });
+
+  it("fin-movimentos: lê só com visão executiva ou caixa", () => {
+    expect(pode(FinMovimentos, "read", { telas: ["fin.caixa"] })).toBe(true);
+    expect(pode(FinMovimentos, "read", { telas: ["fin.visao-executiva"] })).toBe(true);
+    for (const t of ["fin.receber", "fin.pagar", "fin.eventos"])
+      expect(pode(FinMovimentos, "read", { telas: [t] })).toBe(false);
+  });
+
+  it("fin.caixa lê faturamentos e pagamentos, mas não receitas nem custos", () => {
+    for (const c of [FinFaturamentos, FinPagamentos]) expect(pode(c, "read", { telas: ["fin.caixa"] })).toBe(true);
+    for (const c of [FinReceitas, FinCustos]) expect(pode(c, "read", { telas: ["fin.caixa"] })).toBe(false);
   });
 });

@@ -48,7 +48,8 @@ export type EstadoTelaFin =
   | { tela: "visao" }
   | { tela: "eventos"; eventoId?: string; aba: AbaEvento; filtros?: Record<string, string> }
   | { tela: "receber"; filtros?: Record<string, string> }
-  | { tela: "pagar"; filtros?: Record<string, string> };
+  | { tela: "pagar"; filtros?: Record<string, string> }
+  | { tela: "caixa" };
 
 export type IrParaFin = (tela: TelaFinId, extra?: ExtraNavegacao) => void;
 
@@ -105,6 +106,12 @@ const Ico = {
       <path d="M4.5 19.5h15" />
     </svg>
   ),
+  caixa: (
+    <svg className="pcms-nav__ico" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="6" width="17" height="12.5" />
+      <path d="M3.5 10.5h17M7 15h3" />
+    </svg>
+  ),
   pagar: (
     <svg className="pcms-nav__ico" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
@@ -119,11 +126,13 @@ const ROTULO: Record<TelaFinId, string> = {
   eventos: "Eventos e Projetos",
   receber: "Receber",
   pagar: "Pagar",
+  caixa: "Caixa",
 };
 
 function estadoDe(tela: TelaFinId, extra?: ExtraNavegacao): EstadoTelaFin {
   switch (tela) {
     case "visao":
+    case "caixa":
       return { tela };
     case "eventos":
       return { tela, eventoId: extra?.eventoId, aba: extra?.aba ?? "visao", filtros: extra?.filtros };

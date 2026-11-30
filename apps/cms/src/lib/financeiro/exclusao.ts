@@ -11,6 +11,7 @@ import {
   podeExcluirReceita,
   type FaturamentoFin,
   type LivroFinanceiro,
+  type MovimentoFin,
   type PagamentoFin,
   type ResultadoValidacao,
 } from "@ntc/lib";
@@ -102,12 +103,18 @@ export const bloquearCustoComPagamento: CollectionBeforeDeleteHook = async ({ id
 export const bloquearContaEmUso: CollectionBeforeDeleteHook = async ({ id, req }) => {
   const nf = await contar(req, "fin-faturamentos", { conta: { equals: id } });
   const np = await contar(req, "fin-pagamentos", { conta: { equals: id } });
+  const nm = await contar(req, "fin-movimentos", { conta: { equals: id } });
+  const nd = await contar(req, "fin-movimentos", { contaDestino: { equals: id } });
   const ref = String(id);
   recusarSe(
     podeExcluirConta(ref, {
       ...LIVRO_VAZIO,
       faturamentos: linhas<FaturamentoFin>(nf, { contaId: ref }),
       pagamentos: linhas<PagamentoFin>(np, { contaId: ref }),
+      movimentos: [
+        ...linhas<MovimentoFin>(nm, { contaId: ref, contaDestinoId: "" }),
+        ...linhas<MovimentoFin>(nd, { contaId: "", contaDestinoId: ref }),
+      ],
     }),
   );
 };

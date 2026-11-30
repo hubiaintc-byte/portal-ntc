@@ -12,9 +12,9 @@ import {
 } from "./telas";
 
 describe("TELAS", () => {
-  it("tem 18 telas com ids únicos (Produtos / Eventos saiu do menu)", () => {
-    expect(TELAS).toHaveLength(18);
-    expect(new Set(TELAS.map((t) => t.id)).size).toBe(18);
+  it("tem 19 telas com ids únicos (Produtos / Eventos saiu do menu)", () => {
+    expect(TELAS).toHaveLength(19);
+    expect(new Set(TELAS.map((t) => t.id)).size).toBe(19);
     expect(TELAS.some((t) => t.id === "crm.produtos")).toBe(false);
   });
 
@@ -27,8 +27,8 @@ describe("TELAS", () => {
   });
 
   it("as 4 telas do Financeiro vêm no fim", () => {
-    expect([...TELAS_FIN]).toEqual(["fin.visao-executiva", "fin.eventos", "fin.receber", "fin.pagar"]);
-    expect(TELAS.slice(-4).map((t) => t.id)).toEqual(TELAS_FIN);
+    expect([...TELAS_FIN]).toEqual(["fin.visao-executiva", "fin.eventos", "fin.receber", "fin.pagar", "fin.caixa"]);
+    expect(TELAS.slice(-5).map((t) => t.id)).toEqual(TELAS_FIN);
   });
 
   it("telasDoModulo financeiro", () => {
@@ -43,7 +43,7 @@ describe("TELAS", () => {
     expect(c.usarFinanceiro).toBe(true);
   });
 
-  it("os valores gravados (enum de users.telas): os 15 originais na ordem, e os 4 do Financeiro só no fim", () => {
+  it("os valores gravados (enum de users.telas): os 15 originais na ordem, e os do Financeiro só no fim", () => {
     expect(IDS_TELAS_GRAVADOS).toEqual([
       "site.painel",
       "site.palestrantes",
@@ -64,6 +64,7 @@ describe("TELAS", () => {
       "fin.eventos",
       "fin.receber",
       "fin.pagar",
+      "fin.caixa",
     ]);
   });
 });

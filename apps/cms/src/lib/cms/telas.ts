@@ -25,7 +25,8 @@ export type TelaPainel =
   | "fin.visao-executiva"
   | "fin.eventos"
   | "fin.receber"
-  | "fin.pagar";
+  | "fin.pagar"
+  | "fin.caixa";
 
 /**
  * Telas do menu, na ordem do menu. Programas e Módulos (o catálogo) moram no
@@ -53,13 +54,14 @@ export const TELAS: readonly { id: TelaPainel; modulo: ModuloPainel; rotulo: str
   { id: "fin.eventos", modulo: "financeiro", rotulo: "Eventos e Projetos" },
   { id: "fin.receber", modulo: "financeiro", rotulo: "Receber" },
   { id: "fin.pagar", modulo: "financeiro", rotulo: "Pagar" },
+  { id: "fin.caixa", modulo: "financeiro", rotulo: "Caixa" },
 ];
 
 /**
  * Valores do select `users.telas`, na ordem em que o enum nasceu. Mudar a
  * lista ou a ordem muda o enum do Postgres no próximo `payload:push:schema`
  * — por isso fica separada de `TELAS` (o menu). Nunca tirar um valor daqui;
- * valor novo entra só no fim (as 4 do Financeiro, 13/11/2026).
+ * valor novo entra só no fim (as 4 do Financeiro, 13/11/2026; `fin.caixa`, fase 2).
  */
 export const IDS_TELAS_GRAVADOS: readonly TelaPainel[] = [
   "site.painel",
@@ -81,6 +83,7 @@ export const IDS_TELAS_GRAVADOS: readonly TelaPainel[] = [
   "fin.eventos",
   "fin.receber",
   "fin.pagar",
+  "fin.caixa",
 ];
 
 /** Telas do módulo Financeiro. */
