@@ -7,7 +7,7 @@ import { consolidado, corpAlerts, extrato, resumoSaldosPorConta, saldoGeral, sal
 import { eventMetrics, portfolio } from "./eventos";
 import type { LivroFinanceiro } from "./tipos";
 
-const vazio: LivroFinanceiro = { eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [] };
+const vazio: LivroFinanceiro = { eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], movimentos: [] };
 const hoje = "2026-07-15";
 const filtro = { periodo: "all", vertical: "all", modalidade: "all", status: "all", tipo: "all", escopo: "all", centro: "all" } as const;
 

@@ -5,7 +5,7 @@ import type { FaturamentoFin, LivroFinanceiro, ReceitaFin } from "./tipos";
 const receita = (p: Partial<ReceitaFin> = {}): ReceitaFin => ({ id: "R1", qtde: 1, valorUnit: 1000, desconto: 0, statusEconomico: "Contratada", ...p }) as ReceitaFin;
 const fat = (p: Partial<FaturamentoFin> = {}): FaturamentoFin =>
   ({ id: "F1", receitaId: "R1", valorFaturado: 1000, retencaoTributaria: 0, retencaoContratual: 0, retencaoContratualLiberada: 0, valorRecebido: 0, quitado: false, vencimento: "2026-07-14", ...p }) as FaturamentoFin;
-const livro = (faturamentos: FaturamentoFin[]): LivroFinanceiro => ({ eventos: [], receitas: [], faturamentos, custos: [], pagamentos: [], contas: [] });
+const livro = (faturamentos: FaturamentoFin[]): LivroFinanceiro => ({ eventos: [], receitas: [], faturamentos, custos: [], pagamentos: [], contas: [], movimentos: [] });
 
 describe("receitas", () => {
   it("parcela parcialmente recebida nunca é vencida", () => {

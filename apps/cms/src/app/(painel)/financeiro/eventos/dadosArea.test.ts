@@ -47,6 +47,7 @@ const vazio: LivroFinanceiro = {
   custos: [],
   pagamentos: [],
   contas: [],
+  movimentos: [],
 };
 
 function ev(p: Partial<EventoFin> = {}): EventoFin {

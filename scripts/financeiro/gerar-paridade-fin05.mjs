@@ -22,11 +22,10 @@ try {
     const { Repo, Rules } = window.NTC_FIN05;
     const db = Repo.snapshot();
 
-    // Fora da Fase 1: comissões, movimentos, orçamentos e fechamentos.
+    // Fora da Fase 1/2: comissões, orçamentos e fechamentos (movimentos entram na Fase 2).
     const idsComissao = new Set(db.custos.filter((c) => Rules.isComissao(c)).map((c) => c.id));
     db.custos = db.custos.filter((c) => !idsComissao.has(c.id));
     db.pagamentos = db.pagamentos.filter((p) => !idsComissao.has(p.custoId));
-    db.movimentos = [];
     db.orcamentos = [];
     db.fechamentos = [];
 
@@ -150,6 +149,7 @@ try {
         custos: copia(db.custos),
         pagamentos: copia(db.pagamentos),
         contas: copia(db.contas),
+        movimentos: copia(db.movimentos),
       },
       saidas: {
         receitaFin, reconhecimentoReceita, fatrecFin, custoFin, pagamentoFin,
@@ -160,6 +160,7 @@ try {
           movimentosIds: s.movimentos.map((m) => m.id),
         }))),
         extrato: copia(Rules.extrato(db)),
+        projecaoCaixa: [30, 60, 90].map((d) => copia(Rules.projecaoCaixa(db, d))),
         corpAlerts: copia(Rules.corpAlerts(db)),
         ...extras,
       },
@@ -173,7 +174,7 @@ try {
   const c = fixture.db;
   console.log(
     `eventos=${c.eventos.length} receitas=${c.receitas.length} faturamentos=${c.faturamentos.length} ` +
-      `custos=${c.custos.length} pagamentos=${c.pagamentos.length} contas=${c.contas.length}`,
+      `custos=${c.custos.length} pagamentos=${c.pagamentos.length} contas=${c.contas.length} movimentos=${c.movimentos.length}`,
   );
   console.log("alcance:", JSON.stringify(fixture.alcance));
   console.log("escrito:", saida);

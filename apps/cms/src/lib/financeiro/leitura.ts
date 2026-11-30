@@ -376,6 +376,8 @@ export async function lerLivroFinanceiro(req?: PayloadRequest): Promise<LivroFin
     custos: custosFin,
     pagamentos: pagamentos.map((d) => pagamentoDoDoc(d, eventoDoCusto)),
     contas: contas.map(contaDoDoc).sort(ordemNumerica),
+    // Provisório: a leitura real da coleção de movimentações entra na Task 3 da fase 2.
+    movimentos: [],
   };
 }
 
@@ -393,6 +395,8 @@ export function recortarLivroPorTela(livro: LivroFinanceiro, acesso: AcessoPaine
     faturamentos: pode("fin-faturamentos") ? livro.faturamentos : [],
     custos: pode("fin-custos") ? livro.custos : [],
     pagamentos: pode("fin-pagamentos") ? livro.pagamentos : [],
+    // Provisório até a Task 3 (recorte real por tela das movimentações).
+    movimentos: [],
   };
 }
 

@@ -6,7 +6,7 @@ const evento = (o: Partial<EventoFin> = {}): EventoFin =>
   ({ id: "EV-1", dataInicio: "2026-03-10", dataFim: "2026-03-11", status: "Planejado", ...o }) as EventoFin;
 const receita = (o: Partial<ReceitaFin> = {}): ReceitaFin =>
   ({ id: "RC-1", eventoId: "EV-1", qtde: 1, valorUnit: 100000, desconto: 0, statusEconomico: "Contratada", criterioReconhecimento: "", etapas: [], competencia: "2026-05-01", ...o }) as ReceitaFin;
-const livro = (e: EventoFin): LivroFinanceiro => ({ eventos: [e], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [] });
+const livro = (e: EventoFin): LivroFinanceiro => ({ eventos: [e], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], movimentos: [] });
 
 describe("reconhecimento", () => {
   it("Integral no encerramento só reconhece com status Encerrado", () => {

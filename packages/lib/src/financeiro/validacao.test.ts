@@ -21,7 +21,7 @@ import {
 import type { ContaFin, CustoFin, FaturamentoFin, LivroFinanceiro, PagamentoFin, ReceitaFin } from "./tipos";
 
 const livroVazio = (p: Partial<LivroFinanceiro> = {}): LivroFinanceiro => ({
-  eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], ...p,
+  eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], movimentos: [], ...p,
 });
 const falha = (erro: string, campo: string) => ({ ok: false, erro, campo });
 

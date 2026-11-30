@@ -62,6 +62,7 @@ const LIVRO_VAZIO: LivroFinanceiro = {
   custos: [],
   pagamentos: [],
   contas: [],
+  movimentos: [],
 };
 
 /**

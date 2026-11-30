@@ -3,7 +3,7 @@ import { custoFin, pagamentoFin } from "./custos";
 import type { CustoFin, LivroFinanceiro, PagamentoFin } from "./tipos";
 
 const custo = (p: Partial<CustoFin> = {}): CustoFin => ({ id: "C1", qtde: 2, valorUnitPrev: 500, valorRealizado: 0, ...p }) as CustoFin;
-const livro = (pagamentos: PagamentoFin[] = []): LivroFinanceiro => ({ eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos, contas: [] });
+const livro = (pagamentos: PagamentoFin[] = []): LivroFinanceiro => ({ eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos, contas: [], movimentos: [] });
 
 describe("custos e títulos", () => {
   it("desvio só com realizado > 0", () => {
