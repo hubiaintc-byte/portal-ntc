@@ -24,6 +24,39 @@ describe("codigoFin", () => {
     expect(codigoFin("fin-custos", 10000)).toBe("CU-10000");
     expect(codigoFin("fin-pagamentos", 5)).toBe("PG-0005");
     expect(codigoFin("fin-contas", 2)).toBe("CT-0002");
+    expect(codigoFin("fin-movimentos", 12)).toBe("MV-0012");
+  });
+});
+
+describe("movimentações (fin-movimentos)", () => {
+  it("edição de transferência com contaDestino populado não grava mudança falsa e usa o rótulo certo", async () => {
+    const req = fakeReq();
+    const antes = { id: 12, conta: 1, contaDestino: 2, valor: 1000 };
+    const doc = { ...antes, valor: 1500, contaDestino: { id: 2, nome: "Banco", saldoInicial: 5 } };
+    await aposMudar({
+      doc,
+      previousDoc: antes,
+      operation: "update",
+      req,
+      collection: colecao("fin-movimentos"),
+    });
+    const arg = (req.payload.create.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0];
+    expect(arg.data.descricao).toBe("Movimentação MV-0012 alterada");
+    expect(arg.data.metadata).toEqual({ mudancas: { valor: { antes: 1000, depois: 1500 } } });
+  });
+
+  it("criação grava contaDestino como id", async () => {
+    const req = fakeReq();
+    await aposMudar({
+      doc: { id: 3, contaDestino: { id: 2, nome: "X" } },
+      previousDoc: {},
+      operation: "create",
+      req,
+      collection: colecao("fin-movimentos"),
+    });
+    const arg = (req.payload.create.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0];
+    expect(arg.data.descricao).toBe("Movimentação MV-0003 criada");
+    expect(arg.data.metadata).toEqual({ registro: { id: 3, contaDestino: 2 } });
   });
 });
 

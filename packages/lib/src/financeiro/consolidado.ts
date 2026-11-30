@@ -152,7 +152,7 @@ export function saldosPorConta(livro: LivroFinanceiro, ate?: string): SaldoConta
  */
 export interface SaldoContaResumo {
   contaId: string;
-  /** Quantidade de movimentações (recebimentos + pagamentos) na conta. */
+  /** Quantidade de movimentações (recebimentos, pagamentos, pernas de transferência e avulsos) na conta. */
   movimentos: number;
   entradas: Centavos;
   saidas: Centavos;

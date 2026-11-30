@@ -8,8 +8,8 @@ import type { Centavos, ContaFin, CustoFin, EtapaReceita, EventoFin, Faturamento
  * Validações dos lançamentos, portadas de `Service.validateEvento`/`save*`/`delete*`
  * do protótipo FIN-05 v0.2.2 (mapa §3.5). O `throw ValidationError(msg, field)` do
  * protótipo virou o retorno `{ ok: false, erro, campo }`; a primeira regra violada
- * vence, na ordem do protótipo. Mensagens literais. Comissão, movimento,
- * orçamento e fechamento não foram portados.
+ * vence, na ordem do protótipo. Mensagens literais. Comissão,
+ * orçamento e fechamento não foram portados (movimentação, sim: `validarMovimento`).
  *
  * As funções recebem o `livro` relido pelo chamador (dentro da transação, na
  * Server Action) — nunca o da tela.
@@ -233,7 +233,7 @@ export function validarConta(d: DadosContaFin): ResultadoValidacao {
   ]);
 }
 
-/** Movimentos não existem na Fase 1: só faturamentos e pagamentos usam a conta. */
+/** A conta é usada por faturamentos, pagamentos e movimentações (origem ou destino). */
 export function podeExcluirConta(id: string, livro: LivroFinanceiro): ResultadoValidacao {
   const k =
     livro.faturamentos.filter((f) => f.contaId === id).length +

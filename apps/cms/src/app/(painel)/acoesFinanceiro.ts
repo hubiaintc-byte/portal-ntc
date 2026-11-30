@@ -141,7 +141,7 @@ export async function excluirMovimentoFinAcao(id: string): Promise<ResultadoFin>
 // ------------------------------------------------------------ histórico
 
 /**
- * Histórico de um lançamento (ruling R16): o `slug` precisa ser um dos seis
+ * Histórico de um lançamento (ruling R16): o `slug` precisa ser um dos sete
  * `fin-*` e o usuário precisa ler aquele grupo (`TELAS_LEITURA_FIN`, a mesma
  * regra da REST); lançamento corporativo (sem evento) exige ainda a tela
  * dedicada — `fin.receber` para receita/faturamento, `fin.pagar` para
