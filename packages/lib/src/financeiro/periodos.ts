@@ -50,3 +50,10 @@ export function inPeriod(dataISO: string | undefined, periodo: Periodo): boolean
   if (!q) return true;
   return Math.ceil(mes / 3) === Number(q.slice(1));
 }
+
+/** Soma `dias` a uma data `AAAA-MM-DD` (calendário, sem fuso). */
+export function addDias(iso: string, dias: number): string {
+  const [a, m, d] = iso.slice(0, 10).split("-").map(Number) as [number, number, number];
+  const dt = new Date(Date.UTC(a, m - 1, d + dias));
+  return dt.toISOString().slice(0, 10);
+}

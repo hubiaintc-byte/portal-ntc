@@ -4,6 +4,7 @@ import {
   podeExcluirConta,
   podeExcluirCusto,
   podeExcluirReceita,
+  validarMovimento,
   validarConta,
   validarCusto,
   validarEtapas,
@@ -12,16 +13,17 @@ import {
   validarPagamento,
   validarReceita,
   type DadosContaFin,
+  type DadosMovimentoFin,
   type DadosCustoFin,
   type DadosEventoFin,
   type DadosFaturamentoFin,
   type DadosPagamentoFin,
   type DadosReceitaFin,
 } from "./validacao";
-import type { ContaFin, CustoFin, FaturamentoFin, LivroFinanceiro, PagamentoFin, ReceitaFin } from "./tipos";
+import type { ContaFin, CustoFin, MovimentoFin, FaturamentoFin, LivroFinanceiro, PagamentoFin, ReceitaFin } from "./tipos";
 
 const livroVazio = (p: Partial<LivroFinanceiro> = {}): LivroFinanceiro => ({
-  eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], ...p,
+  eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], movimentos: [], ...p,
 });
 const falha = (erro: string, campo: string) => ({ ok: false, erro, campo });
 
@@ -275,5 +277,47 @@ describe("bloqueios de exclusão", () => {
     const l = livroVazio({ faturamentos: [fat({ contaId: "CT1" })], pagamentos: [pag({ contaId: "CT1" })] });
     expect(podeExcluirConta("CT1", l)).toEqual(falha("Esta conta possui 2 movimentação(ões) vinculada(s). Inative-a em vez de excluí-la.", ""));
     expect(podeExcluirConta("CT2", l)).toEqual({ ok: true });
+  });
+  it("conta usada só como destino de transferência", () => {
+    const l = livroVazio({ movimentos: [{ id: "MV-1", tipo: "Transferência", contaId: "CT9", contaDestinoId: "CT1", valor: 10 } as MovimentoFin] });
+    expect(podeExcluirConta("CT1", l)).toEqual(falha("Esta conta possui 1 movimentação(ões) vinculada(s). Inative-a em vez de excluí-la.", ""));
+    expect(podeExcluirConta("CT9", l).ok).toBe(false);
+  });
+});
+
+describe("validarMovimento", () => {
+  const livro = (movimentos: MovimentoFin[] = []) => livroVazio({ contas: [conta({ id: "CT1", saldoInicial: 1000 }), conta({ id: "CT2" })], movimentos });
+  const transf: DadosMovimentoFin = {
+    data: "2026-07-01", tipo: "Transferência", contaId: "CT1", contaDestinoId: "CT2", valor: 600, descricao: "Aporte",
+    categoria: "", centroCusto: "", classificado: true, observacao: "",
+  };
+  const avulso: DadosMovimentoFin = { ...transf, tipo: "Ajuste/avulso", contaDestinoId: "", valor: -50 };
+  const v = (d: Partial<DadosMovimentoFin>, l = livro(), id: string | null = null) => validarMovimento({ ...transf, ...d }, l, id);
+
+  it("ok em transferência e avulso", () => {
+    expect(v({})).toEqual({ ok: true });
+    expect(validarMovimento(avulso, livro(), null)).toEqual({ ok: true });
+  });
+  it("regras na ordem do protótipo, com campo", () => {
+    expect(v({ data: "" })).toEqual(falha("Informe a data da movimentação.", "data"));
+    expect(v({ tipo: "" as never })).toEqual(falha("Selecione o tipo de movimentação.", "tipo"));
+    expect(v({ contaId: "" })).toEqual(falha("Selecione a conta de origem.", "contaId"));
+    expect(v({ contaId: "XX" })).toEqual(falha("Conta de origem inexistente.", "contaId"));
+    expect(v({ descricao: "   " })).toEqual(falha("Informe a descrição.", "descricao"));
+    expect(v({ valor: 0 })).toEqual(falha("Informe um valor positivo para a transferência.", "valor"));
+    expect(v({ contaDestinoId: "" })).toEqual(falha("Selecione a conta de destino.", "contaDestinoId"));
+    expect(v({ contaDestinoId: "CT1" })).toEqual(falha("A conta de destino deve ser diferente da origem.", "contaDestinoId"));
+    expect(v({ contaDestinoId: "XX" })).toEqual(falha("Conta de destino inexistente.", "contaDestinoId"));
+    expect(v({ valor: 1001 })).toEqual(falha("A transferência deixaria a conta de origem com saldo negativo.", "valor"));
+    expect(v({ valor: 1000 })).toEqual({ ok: true });
+  });
+  it("avulso: valor zero e destino", () => {
+    expect(validarMovimento({ ...avulso, valor: 0 }, livro(), null)).toEqual(falha("Informe o valor (positivo para entrada, negativo para saída).", "valor"));
+    expect(validarMovimento({ ...avulso, contaDestinoId: "CT2" }, livro(), null)).toEqual(falha("Conta de destino só se aplica a transferências.", "contaDestinoId"));
+  });
+  it("editar a mesma transferência não conta o saldo dela duas vezes", () => {
+    const existente = { ...transf, id: "MV-1", valor: 900 } as MovimentoFin; // CT1: 1000 - 900 = 100
+    expect(v({ valor: 800 }, livro([existente]), null)).toEqual(falha("A transferência deixaria a conta de origem com saldo negativo.", "valor"));
+    expect(v({ valor: 800 }, livro([existente]), "MV-1")).toEqual({ ok: true });
   });
 });

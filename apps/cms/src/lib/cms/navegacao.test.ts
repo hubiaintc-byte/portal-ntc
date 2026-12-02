@@ -118,6 +118,11 @@ describe("menus", () => {
 });
 
 describe("módulo Financeiro", () => {
+  it("só fin.caixa vê o item caixa e cai nele", () => {
+    const a = { administrador: false, telas: ["fin.caixa" as const] };
+    expect(navFinVisivel(a)).toEqual(["caixa"]);
+    expect(telaInicialFin(a)).toBe("caixa");
+  });
   it("login: só telas fin.* vai para /financeiro", () => {
     expect(destinoDepoisDoLogin({ administrador: false, telas: ["fin.pagar"] })).toBe("/financeiro");
   });

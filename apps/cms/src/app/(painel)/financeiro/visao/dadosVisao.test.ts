@@ -18,6 +18,7 @@ const vazio: LivroFinanceiro = {
   custos: [],
   pagamentos: [],
   contas: [],
+  movimentos: [],
 };
 const hoje = "2026-07-15";
 

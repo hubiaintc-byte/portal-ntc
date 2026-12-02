@@ -28,7 +28,7 @@ export type TelaCrmId =
   | "envios";
 
 /** Ids de navegação do módulo Financeiro (`ShellFinanceiro`). */
-export type TelaFinId = "visao" | "eventos" | "receber" | "pagar";
+export type TelaFinId = "visao" | "eventos" | "receber" | "pagar" | "caixa";
 
 /** Itens editoriais do menu do Site, na ordem do menu. `site.contatos` não tem item: é uma seção de Configurações. */
 export const NAV_SITE: readonly { id: TelaIdSite; tela: TelaPainel }[] = [
@@ -57,6 +57,7 @@ export const NAV_FIN: readonly { id: TelaFinId; tela: TelaPainel }[] = [
   { id: "eventos", tela: "fin.eventos" },
   { id: "receber", tela: "fin.receber" },
   { id: "pagar", tela: "fin.pagar" },
+  { id: "caixa", tela: "fin.caixa" },
 ];
 
 function visiveis<T>(acesso: AcessoPainel, nav: readonly { id: T; tela: TelaPainel }[]): T[] {

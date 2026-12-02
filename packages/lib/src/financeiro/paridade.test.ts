@@ -146,11 +146,21 @@ describe("paridade com o protótipo FIN-05 (consolidado, caixa, alertas corporat
     const obtido = saldosPorConta(fx.db);
     expect(obtido.map((s) => ({ contaId: s.conta.id, entradas: s.entradas, saidas: s.saidas, saldo: s.saldo, movimentosIds: s.movimentos.map((m) => m.id) }))).toEqual(esperado);
     expect(saldoGeral(fx.db)).toBe(obtido.reduce((a, s) => a + s.saldo, 0));
+    expect(fx.db.movimentos.length).toBeGreaterThan(0);
+    expect(extrato(fx.db).some((l) => l.origem === "movimento" && l.transferencia)).toBe(true);
   });
 
-  it("corpAlerts (sem movimentos/competências)", async () => {
+  it("projecaoCaixa 30/60/90", async () => {
+    const { projecaoCaixa } = await import("./consolidado");
+    const esperado = fx.saidas.projecaoCaixa as unknown as Record<string, unknown>[];
+    expect(esperado.length).toBe(3);
+    for (const e of esperado) expect(projecaoCaixa(fx.db, e.dias as number, fx.hoje)).toEqual(e);
+  });
+
+  it("corpAlerts (sem competências em fechamento)", async () => {
     const { corpAlerts } = await import("./consolidado");
-    const esperado = (fx.saidas.corpAlerts as unknown as { sev: string; titulo: string; detalhe: string; valor: number | null; go: string }[]).map((a) => ({
+    const esperado = (fx.saidas.corpAlerts as unknown as { sev: string; titulo: string; detalhe: string; valor: number | null; go: string }[])
+      .map((a) => ({
       severidade: a.sev, titulo: a.titulo, detalhe: a.detalhe, valor: a.valor, destino: a.go.replace("#/", ""),
     }));
     const obtido = corpAlerts(fx.db, fx.hoje).map(({ severidade, titulo, detalhe, valor, destino }) => ({ severidade, titulo, detalhe, valor, destino }));

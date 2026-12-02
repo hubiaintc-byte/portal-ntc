@@ -14,7 +14,7 @@ interface MetaColecaoFin {
   feminino: boolean;
 }
 
-/** Prefixos do protótipo FIN-05 (`PREFIX`: EV, RC, FR, CU, PG, CT). */
+/** Prefixos do protótipo FIN-05 (`PREFIX`: EV, RC, FR, CU, PG, CT, MV). */
 const COLECOES_FIN: Record<string, MetaColecaoFin> = {
   "fin-eventos": { prefixo: "EV", rotulo: "Evento", feminino: false },
   "fin-receitas": { prefixo: "RC", rotulo: "Receita", feminino: true },
@@ -22,10 +22,11 @@ const COLECOES_FIN: Record<string, MetaColecaoFin> = {
   "fin-custos": { prefixo: "CU", rotulo: "Custo", feminino: false },
   "fin-pagamentos": { prefixo: "PG", rotulo: "Pagamento", feminino: false },
   "fin-contas": { prefixo: "CT", rotulo: "Conta", feminino: true },
+  "fin-movimentos": { prefixo: "MV", rotulo: "Movimentação", feminino: true },
 };
 
 /** Campos de relacionamento das coleções `fin-*` (comparados pelo id). */
-const CAMPOS_RELACAO = ["eventoComercial", "evento", "receita", "custo", "conta"] as const;
+const CAMPOS_RELACAO = ["eventoComercial", "evento", "receita", "custo", "conta", "contaDestino"] as const;
 const CAMPOS_IGNORADOS = new Set(["createdAt", "updatedAt"]);
 
 /** Código legível do lançamento, no formato do protótipo: `codigoFin("fin-receitas", 3) === "RC-0003"`. */
@@ -101,7 +102,7 @@ async function gravar(
   });
 }
 
-/** `afterChange` das seis coleções `fin-*`. */
+/** `afterChange` das sete coleções `fin-*`. */
 export const registrarAuditoriaFin: CollectionAfterChangeHook = async ({
   doc,
   previousDoc,
@@ -122,7 +123,7 @@ export const registrarAuditoriaFin: CollectionAfterChangeHook = async ({
   return doc;
 };
 
-/** `afterDelete` das seis coleções `fin-*`. */
+/** `afterDelete` das sete coleções `fin-*`. */
 export const registrarExclusaoFin: CollectionAfterDeleteHook = async ({
   doc,
   id,

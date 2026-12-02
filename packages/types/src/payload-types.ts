@@ -94,6 +94,7 @@ export interface Config {
     'fin-custos': FinCusto;
     'fin-pagamentos': FinPagamento;
     'fin-contas': FinConta;
+    'fin-movimentos': FinMovimento;
     'tentativas-acesso': TentativasAcesso;
     'audit-log': AuditLog;
     'payload-kv': PayloadKv;
@@ -130,6 +131,7 @@ export interface Config {
     'fin-custos': FinCustosSelect<false> | FinCustosSelect<true>;
     'fin-pagamentos': FinPagamentosSelect<false> | FinPagamentosSelect<true>;
     'fin-contas': FinContasSelect<false> | FinContasSelect<true>;
+    'fin-movimentos': FinMovimentosSelect<false> | FinMovimentosSelect<true>;
     'tentativas-acesso': TentativasAcessoSelect<false> | TentativasAcessoSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -223,6 +225,7 @@ export interface User {
         | 'fin.eventos'
         | 'fin.receber'
         | 'fin.pagar'
+        | 'fin.caixa'
       )[]
     | null;
   updatedAt: string;
@@ -2001,6 +2004,25 @@ export interface FinPagamento {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fin-movimentos".
+ */
+export interface FinMovimento {
+  id: number;
+  data: string;
+  tipo: string;
+  conta?: (number | null) | FinConta;
+  contaDestino?: (number | null) | FinConta;
+  valor?: number | null;
+  descricao: string;
+  categoria?: string | null;
+  centroCusto?: string | null;
+  classificado?: boolean | null;
+  observacao?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Lastro efêmero do rate limit. Linhas se apagam sozinhas fora da janela.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2168,6 +2190,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'fin-contas';
         value: number | FinConta;
+      } | null)
+    | ({
+        relationTo: 'fin-movimentos';
+        value: number | FinMovimento;
       } | null)
     | ({
         relationTo: 'tentativas-acesso';
@@ -3243,6 +3269,24 @@ export interface FinContasSelect<T extends boolean = true> {
   saldoInicial?: T;
   dataSaldoInicial?: T;
   ativa?: T;
+  observacao?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fin-movimentos_select".
+ */
+export interface FinMovimentosSelect<T extends boolean = true> {
+  data?: T;
+  tipo?: T;
+  conta?: T;
+  contaDestino?: T;
+  valor?: T;
+  descricao?: T;
+  categoria?: T;
+  centroCusto?: T;
+  classificado?: T;
   observacao?: T;
   updatedAt?: T;
   createdAt?: T;

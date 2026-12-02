@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demonstrativo, eventAlerts, eventMetrics, matchEvent, portfolio } from "./eventos";
 import type { EventoFin, LivroFinanceiro } from "./tipos";
 
-const vazio: LivroFinanceiro = { eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [] };
+const vazio: LivroFinanceiro = { eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [], contas: [], movimentos: [] };
 const FILTRO = { periodo: "all", vertical: "all", modalidade: "all", status: "all", tipo: "all" } as const;
 const ev = (o: Partial<EventoFin> = {}): EventoFin => ({
   id: "EV-1", nome: "Seminário Águas", vertical: "Educação", tipo: "Seminário", modalidade: "Online", programa: "AGIP",

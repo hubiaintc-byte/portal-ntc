@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 const obterPayloadMock = vi.fn();
 vi.mock("@/lib/payloadClient", () => ({ obterPayload: obterPayloadMock }));
 
-const { mesclarEventos, lerLivroFinanceiro, recortarLivroPorTela, lerHistoricoFin, lancamentoCorporativoFin } = await import("./leitura");
+const { mesclarEventos, lerLivroFinanceiro, recortarLivroPorTela, prepararLivroPorTela, lerHistoricoFin, lancamentoCorporativoFin } = await import("./leitura");
 
 const fin = { id: 5, eventoComercial: 12, nome: "Reserva", dataInicio: "2026-10-01", dataFim: "2026-10-03", modalidade: "Presencial", cliente: "Antigo", refContratual: "" };
 const crm = {
@@ -71,6 +71,7 @@ function payloadFalso(extra: Record<string, Record<string, unknown>[]> = {}) {
     "fin-custos": [{ id: 6, evento: 1 }],
     "fin-pagamentos": [{ id: 7, custo: 6, valor: 50 }],
     "fin-contas": [{ id: 10, nome: "B" }, { id: 2, nome: "A" }],
+    "fin-movimentos": [{ id: 20, data: "2026-11-02", tipo: "Transferência", conta: 2, contaDestino: 10, valor: 500, descricao: "T" }, { id: 21, data: "2026-11-03", tipo: "Ajuste/avulso", conta: 2, contaDestino: null, valor: -30, descricao: "A", classificado: false }],
     "eventos-comerciais": [],
     ...extra,
   };
@@ -96,6 +97,12 @@ describe("lerLivroFinanceiro", () => {
     payloadFalso();
     expect((await lerLivroFinanceiro()).contas.map((c) => c.id)).toEqual(["2", "10"]);
   });
+  it("movimentos: ids viram texto, contaDestino nula vira vazio, classificado ausente é true", async () => {
+    payloadFalso({ "fin-movimentos": [{ id: 20, tipo: "Transferência", conta: 2, contaDestino: { id: 10 }, valor: 500 }, { id: 21, tipo: "Ajuste/avulso", conta: 2, contaDestino: null, valor: -30, classificado: false }] });
+    const l = await lerLivroFinanceiro();
+    expect(l.movimentos[0]).toMatchObject({ id: "20", contaId: "2", contaDestinoId: "10", valor: 500, classificado: true });
+    expect(l.movimentos[1]).toMatchObject({ id: "21", contaDestinoId: "", valor: -30, classificado: false });
+  });
   it("lê sem paginação e com depth 0 (eventos comerciais com depth 1)", async () => {
     const { find } = payloadFalso();
     await lerLivroFinanceiro();
@@ -109,7 +116,7 @@ describe("lerLivroFinanceiro", () => {
 describe("recortarLivroPorTela", () => {
   const livro = {
     eventos: [{ id: "1" }], contas: [{ id: "1" }], receitas: [{ id: "1" }], faturamentos: [{ id: "1" }],
-    custos: [{ id: "1" }], pagamentos: [{ id: "1" }],
+    custos: [{ id: "1" }], pagamentos: [{ id: "1" }], movimentos: [{ id: "1" }],
   } as never as Parameters<typeof recortarLivroPorTela>[0];
   it("quem só tem fin.receber não recebe custos nem pagamentos", () => {
     const r = recortarLivroPorTela(livro, { administrador: false, telas: ["fin.receber"] });
@@ -125,9 +132,44 @@ describe("recortarLivroPorTela", () => {
     expect(r.faturamentos).toEqual([]);
     expect(r.custos).toHaveLength(1);
   });
-  it("visão executiva, eventos e administrador recebem tudo", () => {
-    for (const a of [{ administrador: true, telas: [] }, { administrador: false, telas: ["fin.eventos" as const] }, { administrador: false, telas: ["fin.visao-executiva" as const] }])
+  it("visão executiva e administrador recebem tudo", () => {
+    for (const a of [{ administrador: true, telas: [] }, { administrador: false, telas: ["fin.visao-executiva" as const] }])
       expect(recortarLivroPorTela(livro, a)).toBe(livro);
+  });
+  it("quem só tem fin.eventos recebe tudo menos movimentos", () => {
+    const r = recortarLivroPorTela(livro, { administrador: false, telas: ["fin.eventos"] });
+    expect(r.movimentos).toEqual([]);
+    expect(r.receitas).toHaveLength(1);
+    expect(r.custos).toHaveLength(1);
+  });
+  it("quem só tem fin.receber ou fin.pagar não recebe movimentos", () => {
+    for (const t of ["fin.receber", "fin.pagar"] as const)
+      expect(recortarLivroPorTela(livro, { administrador: false, telas: [t] }).movimentos).toEqual([]);
+  });
+  it("quem só tem fin.caixa não recebe receitas nem custos, mas mantém faturamentos, pagamentos e movimentos", () => {
+    const r = recortarLivroPorTela(livro, { administrador: false, telas: ["fin.caixa"] });
+    expect(r.receitas).toEqual([]);
+    expect(r.custos).toEqual([]);
+    expect(r.faturamentos).toHaveLength(1);
+    expect(r.pagamentos).toHaveLength(1);
+    expect(r.movimentos).toHaveLength(1);
+    expect(r.eventos).toHaveLength(1);
+    expect(r.contas).toHaveLength(1);
+  });
+});
+
+describe("prepararLivroPorTela (saldo sobre o livro inteiro, antes do recorte)", () => {
+  const conta = (id: string) => ({ id, nome: id, tipo: "", banco: "", agencia: "", numero: "", saldoInicial: 0, dataSaldoInicial: "", ativa: true, observacao: "" });
+  const completo = {
+    eventos: [], receitas: [], faturamentos: [], custos: [], pagamentos: [],
+    contas: [conta("1"), conta("2")],
+    movimentos: [{ id: "9", data: "2026-11-02", tipo: "Transferência", contaId: "1", contaDestinoId: "2", valor: 1000, descricao: "T", categoria: "", centroCusto: "", classificado: true, observacao: "" }],
+  } as never as Parameters<typeof prepararLivroPorTela>[0];
+  it("transferência C1→C2 aparece no resumo de quem só tem fin.receber, e o livro dele não traz movimentos", () => {
+    const { livro, saldosContas } = prepararLivroPorTela(completo, { administrador: false, telas: ["fin.receber"] });
+    expect(livro.movimentos).toEqual([]);
+    expect(saldosContas.find((s) => s.contaId === "1")).toMatchObject({ saldo: -1000, saidas: 1000 });
+    expect(saldosContas.find((s) => s.contaId === "2")).toMatchObject({ saldo: 1000, entradas: 1000 });
   });
 });
 

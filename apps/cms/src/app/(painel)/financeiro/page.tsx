@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 
-import { hojeEmSaoPaulo, resumoSaldosPorConta, type LivroFinanceiro, type SaldoContaResumo } from "@ntc/lib";
+import { hojeEmSaoPaulo, type LivroFinanceiro, type SaldoContaResumo } from "@ntc/lib";
 
 import { exigirUsuarioCms } from "@/lib/cms/autenticacao";
 import { mostraModuloFinanceiro } from "@/lib/cms/navegacao";
 import { capacidadesDoAcesso } from "@/lib/cms/telas";
-import { lerLivroFinanceiro, recortarLivroPorTela } from "@/lib/financeiro/leitura";
+import { lerLivroFinanceiro, prepararLivroPorTela } from "@/lib/financeiro/leitura";
 
 import { ShellFinanceiro } from "./ShellFinanceiro";
 
@@ -18,6 +18,7 @@ const LIVRO_VAZIO: LivroFinanceiro = {
   custos: [],
   pagamentos: [],
   contas: [],
+  movimentos: [],
 };
 
 /**
@@ -43,8 +44,7 @@ export default async function PainelFinanceiroPage() {
   let erroLeitura = false;
   try {
     const completo = await lerLivroFinanceiro();
-    saldosContas = resumoSaldosPorConta(completo);
-    livro = recortarLivroPorTela(completo, acesso);
+    ({ livro, saldosContas } = prepararLivroPorTela(completo, acesso));
   } catch (e) {
     console.error("[PainelFinanceiroPage] Erro ao ler banco:", e);
     erroLeitura = true;

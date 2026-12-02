@@ -16,7 +16,14 @@ import { Icone } from "./Icone";
  * mais antigo, quem fez o quê e quando, com os campos que mudaram.
  */
 
-export type SlugFin = "fin-eventos" | "fin-receitas" | "fin-faturamentos" | "fin-custos" | "fin-pagamentos" | "fin-contas";
+export type SlugFin =
+  | "fin-eventos"
+  | "fin-receitas"
+  | "fin-faturamentos"
+  | "fin-custos"
+  | "fin-pagamentos"
+  | "fin-contas"
+  | "fin-movimentos";
 
 interface HistoricoProps {
   slug: SlugFin;

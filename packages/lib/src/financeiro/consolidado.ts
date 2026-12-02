@@ -3,7 +3,7 @@ import { faturamentoFin, isContratada, retContr, retTrib, valorReceita } from ".
 import { custoPrevisto, pagamentoFin } from "./custos";
 import { custoCompetencia, reconhecimentoReceita } from "./reconhecimento";
 import { demonstrativo, matchEvent, SEV_ORDER, type Demonstrativo, type FiltroCarteira, type Severidade } from "./eventos";
-import { inPeriod } from "./periodos";
+import { addDias, inPeriod } from "./periodos";
 
 const n = (v: unknown): number => Number(v) || 0;
 const soma = <T>(xs: T[], f: (x: T) => number): number => xs.reduce((a, x) => a + n(f(x)), 0);
@@ -45,22 +45,33 @@ export function escopo(filtro: FiltroFin, livro: LivroFinanceiro): RecorteFin {
   };
 }
 
-/** Linha do extrato de caixa (só recebimentos e títulos pagos; sem movimentos avulsos na Fase 1). */
+/** Linha do extrato de caixa: recebimentos, títulos pagos e movimentações (transferências e avulsos). */
 export interface LinhaExtrato {
   id: string;
   data: string;
-  tipo: "Recebimento" | "Pagamento";
+  tipo: "Recebimento" | "Pagamento" | "Transferência" | "Entrada avulsa" | "Saída avulsa";
   contaId: string;
   /** Entrada positiva, saída negativa. */
   valor: Centavos;
   descricao: string;
-  origem: "fatrec" | "pagamento";
+  origem: "fatrec" | "pagamento" | "movimento";
+  /** Perna de transferência (saída e entrada somam zero no caixa consolidado). */
+  transferencia?: true;
+  /** Só em avulso: já tem categoria/centro. */
+  classificado?: boolean;
   eventoId: string;
   ref: string;
 }
 
-/** Extrato unificado; `recorte` limita a receitas/custos de um escopo. Ordenado por data (estável). */
-export function extrato(livro: LivroFinanceiro, recorte?: { receitaIds?: Set<string>; custoIds?: Set<string> }): LinhaExtrato[] {
+/**
+ * Extrato unificado; `recorte` limita a receitas/custos de um escopo. Ordenado por data (estável).
+ * Movimentações (não pertencem a evento nem a receita/custo) entram só sem `recorte`,
+ * ou com `recorte.escopoAtivo === false` (filtro de carteira sem escopo, como no protótipo).
+ */
+export function extrato(
+  livro: LivroFinanceiro,
+  recorte?: { receitaIds?: Set<string>; custoIds?: Set<string>; escopoAtivo?: boolean },
+): LinhaExtrato[] {
   const contaPadrao = livro.contas[0]?.id ?? "";
   const out: LinhaExtrato[] = [];
   for (const f of livro.faturamentos) {
@@ -80,6 +91,26 @@ export function extrato(livro: LivroFinanceiro, recorte?: { receitaIds?: Set<str
       valor: -n(p.valorPago), descricao: p.documento || "Pagamento", origem: "pagamento",
       eventoId: p.eventoId || "", ref: p.id,
     });
+  }
+  if (!recorte || recorte.escopoAtivo === false) {
+    for (const m of livro.movimentos) {
+      if (m.tipo === "Transferência") {
+        out.push({
+          id: `${m.id}-S`, data: m.data, tipo: "Transferência", contaId: m.contaId, valor: 0 - n(m.valor),
+          descricao: `${m.descricao} · saída`, origem: "movimento", transferencia: true, ref: m.id, eventoId: "",
+        });
+        out.push({
+          id: `${m.id}-E`, data: m.data, tipo: "Transferência", contaId: m.contaDestinoId, valor: n(m.valor),
+          descricao: `${m.descricao} · entrada`, origem: "movimento", transferencia: true, ref: m.id, eventoId: "",
+        });
+      } else {
+        out.push({
+          id: m.id, data: m.data, tipo: n(m.valor) >= 0 ? "Entrada avulsa" : "Saída avulsa", contaId: m.contaId,
+          valor: n(m.valor), descricao: m.descricao, origem: "movimento", classificado: m.classificado !== false,
+          ref: m.id, eventoId: "",
+        });
+      }
+    }
   }
   return out.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
 }
@@ -121,7 +152,7 @@ export function saldosPorConta(livro: LivroFinanceiro, ate?: string): SaldoConta
  */
 export interface SaldoContaResumo {
   contaId: string;
-  /** Quantidade de movimentações (recebimentos + pagamentos) na conta. */
+  /** Quantidade de movimentações (recebimentos, pagamentos, pernas de transferência e avulsos) na conta. */
   movimentos: number;
   entradas: Centavos;
   saidas: Centavos;
@@ -211,10 +242,14 @@ export function consolidado(filtro: FiltroFin, livro: LivroFinanceiro, hoje: str
   const incorrido = Object.keys(cusMes).filter(noPerMes).reduce((a, m) => a + cusMes[m]!, 0);
   const economico = reconhecida - incorrido;
 
-  const ext = extrato(livro, { receitaIds: new Set(sc.receitas.map((r) => r.id)), custoIds: new Set(sc.custos.map((c) => c.id)) });
+  const ext = extrato(livro, {
+    receitaIds: new Set(sc.receitas.map((r) => r.id)),
+    custoIds: new Set(sc.custos.map((c) => c.id)),
+    escopoAtivo: !!filtro.escopo && filtro.escopo !== "all",
+  });
   const noPeriodo = ext.filter((m) => noPer(m.data));
-  const entradas = soma(noPeriodo.filter((m) => m.valor > 0), (m) => m.valor);
-  const saidas = 0 - soma(noPeriodo.filter((m) => m.valor < 0), (m) => m.valor);
+  const entradas = soma(noPeriodo.filter((m) => m.valor > 0 && m.tipo !== "Transferência"), (m) => m.valor);
+  const saidas = 0 - soma(noPeriodo.filter((m) => m.valor < 0 && m.tipo !== "Transferência"), (m) => m.valor);
   const movimentacaoLiquida = entradas - saidas;
   const saldoInicial = saldoGeral(livro, (m) => !noPer(m.data));
 
@@ -244,11 +279,11 @@ export interface AlertaCorporativo {
   titulo: string;
   detalhe: string;
   valor: Centavos | null;
-  destino: "receber" | "pagar" | "resultado";
+  destino: "receber" | "pagar" | "resultado" | "caixa";
   corporativo: true;
 }
 
-/** Fase 1: sem movimentos não classificados e sem competências em fechamento. */
+/** Alertas corporativos; inclui movimentação de caixa sem classificação. Sem competências em fechamento (fora da fase 2). */
 export function corpAlerts(livro: LivroFinanceiro, hoje: string): AlertaCorporativo[] {
   const out: AlertaCorporativo[] = [];
   const add = (severidade: Severidade, titulo: string, detalhe: string, valor: Centavos | null, destino: AlertaCorporativo["destino"]) =>
@@ -264,6 +299,16 @@ export function corpAlerts(livro: LivroFinanceiro, hoje: string): AlertaCorporat
   if (venc.length) add("Vencido", "Obrigação corporativa vencida", `${venc.length} título(s) sem baixa`, soma(venc, ({ x }) => x.saldo), "pagar");
   const aberto = pagCorp.filter(({ x }) => x.saldo > 0 && !x.vencido);
   if (aberto.length) add("Pendente", "Obrigações corporativas em aberto", `${aberto.length} título(s) a vencer`, soma(aberto, ({ x }) => x.saldo), "pagar");
+  const naoClass = livro.movimentos.filter((m) => m.classificado === false);
+  if (naoClass.length) {
+    add(
+      "Atenção",
+      "Movimentação de caixa sem classificação econômica",
+      `${naoClass.length} lançamento(s) a identificar`,
+      soma(naoClass, (m) => Math.abs(m.valor)),
+      "caixa",
+    );
+  }
   const compart = livro.custos.filter((c) => c.compartilhada);
   if (compart.length) {
     add(
@@ -275,4 +320,32 @@ export function corpAlerts(livro: LivroFinanceiro, hoje: string): AlertaCorporat
     );
   }
   return out.sort((a, b) => SEV_ORDER[a.severidade] - SEV_ORDER[b.severidade]);
+}
+
+export interface ProjecaoCaixa {
+  dias: number;
+  /** Data limite da janela (hoje + dias). */
+  limite: string;
+  entra: Centavos;
+  sai: Centavos;
+  entraVencido: Centavos;
+  saiVencido: Centavos;
+  atual: Centavos;
+  projetado: Centavos;
+}
+
+/**
+ * Projeção de caixa: saldo atual + exigível A VENCER − obrigações A VENCER na janela.
+ * Valores já vencidos são informados à parte: não têm data prevista de realização.
+ */
+export function projecaoCaixa(livro: LivroFinanceiro, dias: number, hoje: string): ProjecaoCaixa {
+  const limite = addDias(hoje, dias);
+  const recAberto = livro.faturamentos.map((f) => ({ f, x: faturamentoFin(f, hoje) })).filter(({ x }) => x.exigivel > 0);
+  const pagAberto = livro.pagamentos.map((p) => ({ p, x: pagamentoFin(p, hoje) })).filter(({ x }) => x.saldo > 0);
+  const entra = soma(recAberto.filter(({ f }) => f.vencimento && f.vencimento >= hoje && f.vencimento <= limite), (r) => r.x.exigivel);
+  const sai = soma(pagAberto.filter(({ p }) => p.vencimento && p.vencimento >= hoje && p.vencimento <= limite), (r) => r.x.saldo);
+  const entraVencido = soma(recAberto.filter(({ f }) => f.vencimento && f.vencimento < hoje), (r) => r.x.exigivel);
+  const saiVencido = soma(pagAberto.filter(({ p }) => p.vencimento && p.vencimento < hoje), (r) => r.x.saldo);
+  const atual = saldoGeral(livro);
+  return { dias, limite, atual, entra, sai, entraVencido, saiVencido, projetado: atual + entra - sai };
 }

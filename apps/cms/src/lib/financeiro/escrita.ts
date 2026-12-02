@@ -13,6 +13,7 @@ import {
   validarCusto,
   validarEtapas,
   validarEvento,
+  validarMovimento,
   validarFaturamento,
   validarPagamento,
   validarReceita,
@@ -20,6 +21,7 @@ import {
   type DadosCustoFin,
   type DadosEventoFin,
   type DadosFaturamentoFin,
+  type DadosMovimentoFin,
   type DadosPagamentoFin,
   type DadosReceitaFin,
   type EtapaReceita,
@@ -622,6 +624,52 @@ export async function excluirPagamentoFin(id: string, usuario: UsuarioAutenticad
     const pid = a.id as string;
     await req.payload.delete({ collection: "fin-pagamentos", id: Number(pid), req });
     return { ok: true, id: pid };
+  });
+}
+
+// ---------------------------------------------------------------- movimento
+
+export async function salvarMovimentoFin(id: string | null, dados: DadosMovimentoFin, usuario: UsuarioAutenticado): Promise<ResultadoFin> {
+  if (!ehIdOuNulo(id) || !ehDados(dados)) return DADOS_INVALIDOS;
+  if (id !== null && idCanonico(id) === null) return DADOS_INVALIDOS;
+  return naTransacao(usuario, "salvarMovimentoFin", ERRO_SALVAR, async (req) => {
+    const livro = await lerLivroFinanceiro(req);
+    const a = alvo(id, livro.movimentos);
+    if (!ehAlvo(a)) return a;
+    const erro = falhou(validarMovimento(dados, livro, a.id));
+    if (erro) return erro;
+    const transferencia = dados.tipo === "Transferência";
+    const data = {
+      data: dados.data,
+      tipo: dados.tipo,
+      conta: Number(dados.contaId),
+      contaDestino: transferencia && dados.contaDestinoId ? Number(dados.contaDestinoId) : null,
+      valor: dados.valor,
+      descricao: dados.descricao,
+      classificado: transferencia ? true : dados.classificado,
+      centroCusto: transferencia ? "" : dados.centroCusto,
+      categoria: transferencia ? "" : dados.categoria,
+      observacao: dados.observacao,
+    };
+    if (a.id !== null) {
+      await req.payload.update({ collection: "fin-movimentos", id: Number(a.id), data, req });
+      return { ok: true, id: a.id };
+    }
+    const criado = await req.payload.create({ collection: "fin-movimentos", data, req });
+    return { ok: true, id: String(criado.id) };
+  });
+}
+
+export async function excluirMovimentoFin(id: string, usuario: UsuarioAutenticado): Promise<ResultadoFin> {
+  if (!ehTexto(id)) return DADOS_INVALIDOS;
+  if (idCanonico(id) === null) return DADOS_INVALIDOS;
+  return naTransacao(usuario, "excluirMovimentoFin", ERRO_EXCLUIR, async (req) => {
+    const livro = await lerLivroFinanceiro(req);
+    const a = alvo(id, livro.movimentos);
+    if (!ehAlvo(a)) return a;
+    const mid = a.id as string;
+    await req.payload.delete({ collection: "fin-movimentos", id: Number(mid), req });
+    return { ok: true, id: mid };
   });
 }
 

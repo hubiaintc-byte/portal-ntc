@@ -10,6 +10,7 @@ function livroCom(receita: Partial<ReceitaFin>): LivroFinanceiro {
     custos: [],
     pagamentos: [],
     contas: [],
+    movimentos: [],
   };
 }
 

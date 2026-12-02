@@ -28,7 +28,7 @@ import {
  * Conta financeira (`openContaDrawer` do protótipo), cadastro mínimo
  * emprestado da Fase 2 (spec §3.4). Abre pelo atalho "Nova conta" dos
  * formulários de recebimento e de baixa (empilhada sobre eles) e pela lista
- * de contas de Receber/Pagar (Task 16). O saldo inicial aceita negativo
+ * de contas de Receber/Pagar (Task 16) e pelo Caixa ("Nova conta", "Editar"). O saldo inicial aceita negativo
  * (Ruling R9).
  */
 

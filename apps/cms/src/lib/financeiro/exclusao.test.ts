@@ -112,6 +112,8 @@ const guardas: Array<{
     consultas: [
       { collection: "fin-faturamentos", where: { conta: { equals: 3 } } },
       { collection: "fin-pagamentos", where: { conta: { equals: 3 } } },
+      { collection: "fin-movimentos", where: { conta: { equals: 3 } } },
+      { collection: "fin-movimentos", where: { contaDestino: { equals: 3 } } },
     ],
   },
   {
@@ -150,3 +152,22 @@ for (const g of guardas) {
     });
   });
 }
+
+describe("bloquearContaEmUso e movimentações", () => {
+  const hook = bloquearContaEmUso as unknown as Hook;
+  const reqPor = (porWhere: (w: Record<string, unknown>) => number) => ({
+    payload: {
+      count: vi.fn(async ({ collection, where }: { collection: string; where: Record<string, unknown> }) => ({
+        totalDocs: collection === "fin-movimentos" ? porWhere(where) : 0,
+      })),
+    },
+  });
+  it("recusa conta usada só como contaDestino de uma transferência", async () => {
+    const req = reqPor((w) => ("contaDestino" in w ? 1 : 0));
+    await expect(hook({ id: 3, req })).rejects.toBeInstanceOf(RecusaFinanceiro);
+  });
+  it("recusa conta usada só como conta de origem/avulso", async () => {
+    const req = reqPor((w) => ("conta" in w ? 2 : 0));
+    await expect(hook({ id: 3, req })).rejects.toMatchObject({ status: 400 });
+  });
+});

@@ -162,6 +162,23 @@ export interface ContaFin {
   observacao: string;
 }
 
+/** Movimentação de caixa fora de recebimento/pagamento: transferência entre contas ou lançamento avulso. */
+export interface MovimentoFin {
+  id: string;
+  data: string;
+  tipo: "Transferência" | "Ajuste/avulso";
+  contaId: string;
+  /** Só em transferência; vazio nos avulsos. */
+  contaDestinoId: string;
+  /** Transferência: positivo. Avulso: positivo entra, negativo sai. */
+  valor: Centavos;
+  descricao: string;
+  categoria: string;
+  centroCusto: string;
+  classificado: boolean;
+  observacao: string;
+}
+
 export interface LivroFinanceiro {
   eventos: EventoFin[];
   receitas: ReceitaFin[];
@@ -169,4 +186,5 @@ export interface LivroFinanceiro {
   custos: CustoFin[];
   pagamentos: PagamentoFin[];
   contas: ContaFin[];
+  movimentos: MovimentoFin[];
 }

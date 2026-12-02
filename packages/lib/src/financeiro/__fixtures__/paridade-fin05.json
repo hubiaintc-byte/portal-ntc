@@ -9854,6 +9854,60 @@
         "ativa": true,
         "observacao": "DADOS FICTÍCIOS — EXCLUSIVOS PARA HOMOLOGAÇÃO"
       }
+    ],
+    "movimentos": [
+      {
+        "id": "MV-0001",
+        "data": "2026-04-15",
+        "tipo": "Transferência",
+        "contaId": "CT-0001",
+        "contaDestinoId": "CT-0002",
+        "valor": 15000000,
+        "descricao": "Aplicação de excedente de caixa",
+        "categoria": "",
+        "centroCusto": "",
+        "classificado": true,
+        "observacao": "DADOS FICTÍCIOS — EXCLUSIVOS PARA HOMOLOGAÇÃO"
+      },
+      {
+        "id": "MV-0002",
+        "data": "2026-09-10",
+        "tipo": "Transferência",
+        "contaId": "CT-0002",
+        "contaDestinoId": "CT-0001",
+        "valor": 8000000,
+        "descricao": "Resgate para cobertura de folha e fornecedores",
+        "categoria": "",
+        "centroCusto": "",
+        "classificado": true,
+        "observacao": "DADOS FICTÍCIOS — EXCLUSIVOS PARA HOMOLOGAÇÃO"
+      },
+      {
+        "id": "MV-0003",
+        "data": "2026-10-05",
+        "tipo": "Ajuste/avulso",
+        "contaId": "CT-0001",
+        "contaDestinoId": "",
+        "valor": 45000,
+        "descricao": "Crédito bancário não identificado",
+        "categoria": "",
+        "centroCusto": "",
+        "classificado": false,
+        "observacao": "Entrada de caixa sem fato econômico classificado — pendente de identificação."
+      },
+      {
+        "id": "MV-0004",
+        "data": "2026-10-08",
+        "tipo": "Ajuste/avulso",
+        "contaId": "CT-0001",
+        "contaDestinoId": "",
+        "valor": -12000,
+        "descricao": "Débito bancário não identificado",
+        "categoria": "",
+        "centroCusto": "",
+        "classificado": false,
+        "observacao": "Saída de caixa sem fato econômico classificado — pendente de identificação."
+      }
     ]
   },
   "saidas": {
@@ -16391,9 +16445,9 @@
         "reconhecida": 152698900,
         "incorrido": 150483100,
         "economico": 2215800,
-        "entradas": 113295800,
-        "saidas": 123954100,
-        "movimentacaoLiquida": -10658300,
+        "entradas": 113340800,
+        "saidas": 123966100,
+        "movimentacaoLiquida": -10625300,
         "comissaoIncorrida": 0,
         "comissaoPagaPeriodo": 0,
         "custoOperacionalPrevisto": 210596600,
@@ -16402,12 +16456,12 @@
           "receita": [
             255717900,
             152698900,
-            113295800
+            113340800
           ],
           "operacional": [
             210596600,
             150483100,
-            123954100
+            123966100
           ],
           "comissao": [
             0,
@@ -16417,18 +16471,18 @@
           "custoTotal": [
             210596600,
             150483100,
-            123954100
+            123966100
           ],
           "resultado": [
             45121300,
             2215800,
-            -10658300
+            -10625300
           ],
           "confere": true
         },
         "saldoInicial": 50870000,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 43238800,
           "2026-04": 7200000,
@@ -16959,6 +17013,30 @@
             "origem": "pagamento",
             "eventoId": "",
             "ref": "PG-0133"
+          },
+          {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
           },
           {
             "id": "FR-0028",
@@ -18215,6 +18293,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "FR-0024",
             "data": "2026-09-12",
             "tipo": "Recebimento",
@@ -18334,6 +18436,30 @@
             "origem": "pagamento",
             "eventoId": "EV-0027",
             "ref": "PG-0099"
+          },
+          {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
           },
           {
             "id": "PG-0097",
@@ -18433,9 +18559,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 40211700,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 40244700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -18763,6 +18889,30 @@
             "origem": "pagamento",
             "eventoId": "",
             "ref": "PG-0133"
+          },
+          {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
           },
           {
             "id": "FR-0028",
@@ -19183,6 +19333,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0165",
             "data": "2026-09-12",
             "tipo": "Pagamento",
@@ -19260,6 +19434,30 @@
             "ref": "FR-0030"
           },
           {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0196",
             "data": "2026-10-09",
             "tipo": "Pagamento",
@@ -19300,9 +19498,9 @@
         "reconhecida": 152698900,
         "incorrido": 150483100,
         "economico": 2215800,
-        "entradas": 113295800,
-        "saidas": 123954100,
-        "movimentacaoLiquida": -10658300,
+        "entradas": 113340800,
+        "saidas": 123966100,
+        "movimentacaoLiquida": -10625300,
         "comissaoIncorrida": 0,
         "comissaoPagaPeriodo": 0,
         "custoOperacionalPrevisto": 210596600,
@@ -19311,12 +19509,12 @@
           "receita": [
             255717900,
             152698900,
-            113295800
+            113340800
           ],
           "operacional": [
             210596600,
             150483100,
-            123954100
+            123966100
           ],
           "comissao": [
             0,
@@ -19326,18 +19524,18 @@
           "custoTotal": [
             210596600,
             150483100,
-            123954100
+            123966100
           ],
           "resultado": [
             45121300,
             2215800,
-            -10658300
+            -10625300
           ],
           "confere": true
         },
         "saldoInicial": 50870000,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 43238800,
           "2026-04": 7200000,
@@ -19868,6 +20066,30 @@
             "origem": "pagamento",
             "eventoId": "",
             "ref": "PG-0133"
+          },
+          {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
           },
           {
             "id": "FR-0028",
@@ -21124,6 +21346,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "FR-0024",
             "data": "2026-09-12",
             "tipo": "Recebimento",
@@ -21245,6 +21491,30 @@
             "ref": "PG-0099"
           },
           {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0097",
             "data": "2026-10-09",
             "tipo": "Pagamento",
@@ -21342,9 +21612,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 65979700,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 66012700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 43238800,
           "2026-06": 6000000,
@@ -21872,6 +22142,30 @@
             "ref": "PG-0133"
           },
           {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
             "id": "FR-0028",
             "data": "2026-04-17",
             "tipo": "Recebimento",
@@ -22356,6 +22650,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0165",
             "data": "2026-09-12",
             "tipo": "Pagamento",
@@ -22433,6 +22751,30 @@
             "ref": "FR-0030"
           },
           {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0196",
             "data": "2026-10-09",
             "tipo": "Pagamento",
@@ -22508,9 +22850,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 18714200,
-        "saldoFinal": 9994900,
-        "saldoAtual": 40211700,
+        "saldoInicial": 18747200,
+        "saldoFinal": 10027900,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-04": 7200000,
           "2026-05": 18600000,
@@ -22841,6 +23183,30 @@
             "origem": "pagamento",
             "eventoId": "",
             "ref": "PG-0133"
+          },
+          {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
           },
           {
             "id": "FR-0028",
@@ -23679,6 +24045,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0165",
             "data": "2026-09-12",
             "tipo": "Pagamento",
@@ -23756,6 +24146,30 @@
             "ref": "FR-0030"
           },
           {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0196",
             "data": "2026-10-09",
             "tipo": "Pagamento",
@@ -23831,9 +24245,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 51691500,
-        "saldoFinal": 37843400,
-        "saldoAtual": 40211700,
+        "saldoInicial": 51724500,
+        "saldoFinal": 37876400,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-08": 27304100,
           "2026-09": 15000000,
@@ -24164,6 +24578,30 @@
             "ref": "PG-0133"
           },
           {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
             "id": "FR-0028",
             "data": "2026-04-17",
             "tipo": "Recebimento",
@@ -24879,6 +25317,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "FR-0024",
             "data": "2026-09-12",
             "tipo": "Recebimento",
@@ -24978,6 +25440,30 @@
             "ref": "FR-0030"
           },
           {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
+          },
+          {
             "id": "PG-0196",
             "data": "2026-10-09",
             "tipo": "Pagamento",
@@ -25018,9 +25504,9 @@
         "reconhecida": 10382000,
         "incorrido": 13067000,
         "economico": -2685000,
-        "entradas": 8372000,
-        "saidas": 3280000,
-        "movimentacaoLiquida": 5092000,
+        "entradas": 8417000,
+        "saidas": 3292000,
+        "movimentacaoLiquida": 5125000,
         "comissaoIncorrida": 0,
         "comissaoPagaPeriodo": 0,
         "custoOperacionalPrevisto": 119015000,
@@ -25029,12 +25515,12 @@
           "receita": [
             90074500,
             10382000,
-            8372000
+            8417000
           ],
           "operacional": [
             119015000,
             13067000,
-            3280000
+            3292000
           ],
           "comissao": [
             0,
@@ -25044,18 +25530,18 @@
           "custoTotal": [
             119015000,
             13067000,
-            3280000
+            3292000
           ],
           "resultado": [
             -28940500,
             -2685000,
-            5092000
+            5125000
           ],
           "confere": true
         },
         "saldoInicial": 35119700,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-10": 5582000,
           "2026-03": 5000000,
@@ -25384,6 +25870,30 @@
             "origem": "pagamento",
             "eventoId": "",
             "ref": "PG-0133"
+          },
+          {
+            "id": "MV-0001-S",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": -15000000,
+            "descricao": "Aplicação de excedente de caixa · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0001-E",
+            "data": "2026-04-15",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": 15000000,
+            "descricao": "Aplicação de excedente de caixa · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0001",
+            "eventoId": ""
           },
           {
             "id": "FR-0028",
@@ -25859,6 +26369,30 @@
             "ref": "PG-0167"
           },
           {
+            "id": "MV-0002-S",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0002",
+            "valor": -8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0002-E",
+            "data": "2026-09-10",
+            "tipo": "Transferência",
+            "contaId": "CT-0001",
+            "valor": 8000000,
+            "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+            "origem": "movimento",
+            "transferencia": true,
+            "ref": "MV-0002",
+            "eventoId": ""
+          },
+          {
             "id": "FR-0025",
             "data": "2026-09-12",
             "tipo": "Recebimento",
@@ -25956,6 +26490,30 @@
             "origem": "pagamento",
             "eventoId": "EV-0027",
             "ref": "PG-0099"
+          },
+          {
+            "id": "MV-0003",
+            "data": "2026-10-05",
+            "tipo": "Entrada avulsa",
+            "contaId": "CT-0001",
+            "valor": 45000,
+            "descricao": "Crédito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0003",
+            "eventoId": ""
+          },
+          {
+            "id": "MV-0004",
+            "data": "2026-10-08",
+            "tipo": "Saída avulsa",
+            "contaId": "CT-0001",
+            "valor": -12000,
+            "descricao": "Débito bancário não identificado",
+            "origem": "movimento",
+            "classificado": false,
+            "ref": "MV-0004",
+            "eventoId": ""
           },
           {
             "id": "PG-0097",
@@ -26059,7 +26617,7 @@
         },
         "saldoInicial": 50870000,
         "saldoFinal": 81665200,
-        "saldoAtual": 40211700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 38238800,
           "2026-04": 7200000,
@@ -27247,9 +27805,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 40211700,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 40244700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {},
         "cusMes": {},
         "extrato": [],
@@ -27319,7 +27877,7 @@
         },
         "saldoInicial": 50870000,
         "saldoFinal": 81665200,
-        "saldoAtual": 40211700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 38238800,
           "2026-04": 7200000,
@@ -28507,9 +29065,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 65979700,
-        "saldoFinal": 58342700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 66012700,
+        "saldoFinal": 58375700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 38238800
         },
@@ -28846,9 +29404,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 18714200,
-        "saldoFinal": 24125400,
-        "saldoAtual": 40211700,
+        "saldoInicial": 18747200,
+        "saldoFinal": 24158400,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-04": 7200000,
           "2026-05": 18600000,
@@ -29345,9 +29903,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 51691500,
-        "saldoFinal": 54807400,
-        "saldoAtual": 40211700,
+        "saldoInicial": 51724500,
+        "saldoFinal": 54840400,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-08": 27304100,
           "2026-09": 6000000
@@ -29744,7 +30302,7 @@
         },
         "saldoInicial": 35119700,
         "saldoFinal": 32439700,
-        "saldoAtual": 40211700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-10": 4800000
         },
@@ -29921,7 +30479,7 @@
         },
         "saldoInicial": 50870000,
         "saldoFinal": 9416500,
-        "saldoAtual": 40211700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -30821,9 +31379,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 40211700,
-        "saldoFinal": 40211700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 40244700,
+        "saldoFinal": 40244700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -31725,7 +32283,7 @@
         },
         "saldoInicial": 50870000,
         "saldoFinal": 9416500,
-        "saldoAtual": 40211700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -32625,9 +33183,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 65979700,
-        "saldoFinal": 47848700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 66012700,
+        "saldoFinal": 47881700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -33527,9 +34085,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 18714200,
-        "saldoFinal": 4583700,
-        "saldoAtual": 40211700,
+        "saldoInicial": 18747200,
+        "saldoFinal": 4616700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -34429,9 +34987,9 @@
           ],
           "confere": true
         },
-        "saldoInicial": 51691500,
-        "saldoFinal": 34727500,
-        "saldoAtual": 40211700,
+        "saldoInicial": 51724500,
+        "saldoFinal": 34760500,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -35333,7 +35891,7 @@
         },
         "saldoInicial": 35119700,
         "saldoFinal": 42891700,
-        "saldoAtual": 40211700,
+        "saldoAtual": 40244700,
         "recMes": {
           "2026-03": 5000000,
           "2026-06": 6000000,
@@ -40897,9 +41455,9 @@
     "saldosPorConta": [
       {
         "contaId": "CT-0001",
-        "entradas": 112513800,
-        "saidas": 123954100,
-        "saldo": 7009700,
+        "entradas": 120558800,
+        "saidas": 138966100,
+        "saldo": 42700,
         "movimentosIds": [
           "PG-0108",
           "PG-0113",
@@ -40947,6 +41505,7 @@
           "PG-0130",
           "PG-0131",
           "PG-0133",
+          "MV-0001-S",
           "FR-0028",
           "FR-0004",
           "FR-0003",
@@ -41061,6 +41620,7 @@
           "PG-0091",
           "PG-0095",
           "PG-0167",
+          "MV-0002-E",
           "FR-0024",
           "FR-0025",
           "PG-0165",
@@ -41071,6 +41631,8 @@
           "PG-0170",
           "FR-0030",
           "PG-0099",
+          "MV-0003",
+          "MV-0004",
           "PG-0097",
           "PG-0196",
           "PG-0096"
@@ -41078,10 +41640,12 @@
       },
       {
         "contaId": "CT-0002",
-        "entradas": 782000,
-        "saidas": 0,
-        "saldo": 32782000,
+        "entradas": 15782000,
+        "saidas": 8000000,
+        "saldo": 39782000,
         "movimentosIds": [
+          "MV-0001-E",
+          "MV-0002-S",
           "FR-0032"
         ]
       },
@@ -41599,6 +42163,30 @@
         "origem": "pagamento",
         "eventoId": "",
         "ref": "PG-0133"
+      },
+      {
+        "id": "MV-0001-S",
+        "data": "2026-04-15",
+        "tipo": "Transferência",
+        "contaId": "CT-0001",
+        "valor": -15000000,
+        "descricao": "Aplicação de excedente de caixa · saída",
+        "origem": "movimento",
+        "transferencia": true,
+        "ref": "MV-0001",
+        "eventoId": ""
+      },
+      {
+        "id": "MV-0001-E",
+        "data": "2026-04-15",
+        "tipo": "Transferência",
+        "contaId": "CT-0002",
+        "valor": 15000000,
+        "descricao": "Aplicação de excedente de caixa · entrada",
+        "origem": "movimento",
+        "transferencia": true,
+        "ref": "MV-0001",
+        "eventoId": ""
       },
       {
         "id": "FR-0028",
@@ -42855,6 +43443,30 @@
         "ref": "PG-0167"
       },
       {
+        "id": "MV-0002-S",
+        "data": "2026-09-10",
+        "tipo": "Transferência",
+        "contaId": "CT-0002",
+        "valor": -8000000,
+        "descricao": "Resgate para cobertura de folha e fornecedores · saída",
+        "origem": "movimento",
+        "transferencia": true,
+        "ref": "MV-0002",
+        "eventoId": ""
+      },
+      {
+        "id": "MV-0002-E",
+        "data": "2026-09-10",
+        "tipo": "Transferência",
+        "contaId": "CT-0001",
+        "valor": 8000000,
+        "descricao": "Resgate para cobertura de folha e fornecedores · entrada",
+        "origem": "movimento",
+        "transferencia": true,
+        "ref": "MV-0002",
+        "eventoId": ""
+      },
+      {
         "id": "FR-0024",
         "data": "2026-09-12",
         "tipo": "Recebimento",
@@ -42976,6 +43588,30 @@
         "ref": "PG-0099"
       },
       {
+        "id": "MV-0003",
+        "data": "2026-10-05",
+        "tipo": "Entrada avulsa",
+        "contaId": "CT-0001",
+        "valor": 45000,
+        "descricao": "Crédito bancário não identificado",
+        "origem": "movimento",
+        "classificado": false,
+        "ref": "MV-0003",
+        "eventoId": ""
+      },
+      {
+        "id": "MV-0004",
+        "data": "2026-10-08",
+        "tipo": "Saída avulsa",
+        "contaId": "CT-0001",
+        "valor": -12000,
+        "descricao": "Débito bancário não identificado",
+        "origem": "movimento",
+        "classificado": false,
+        "ref": "MV-0004",
+        "eventoId": ""
+      },
+      {
         "id": "PG-0097",
         "data": "2026-10-09",
         "tipo": "Pagamento",
@@ -43007,6 +43643,38 @@
         "origem": "pagamento",
         "eventoId": "EV-0026",
         "ref": "PG-0096"
+      }
+    ],
+    "projecaoCaixa": [
+      {
+        "dias": 30,
+        "limite": "2026-08-14",
+        "atual": 40244700,
+        "entra": 12108500,
+        "sai": 0,
+        "entraVencido": 4500000,
+        "saiVencido": 500000,
+        "projetado": 52353200
+      },
+      {
+        "dias": 60,
+        "limite": "2026-09-13",
+        "atual": 40244700,
+        "entra": 25474500,
+        "sai": 2815000,
+        "entraVencido": 4500000,
+        "saiVencido": 500000,
+        "projetado": 62904200
+      },
+      {
+        "dias": 90,
+        "limite": "2026-10-13",
+        "atual": 40244700,
+        "entra": 62729600,
+        "sai": 23403000,
+        "entraVencido": 4500000,
+        "saiVencido": 500000,
+        "projetado": 79571300
       }
     ],
     "corpAlerts": [
@@ -43048,6 +43716,14 @@
         "detalhe": "NF-FIC-C003",
         "valor": -15000,
         "go": "#/receber",
+        "corporativo": true
+      },
+      {
+        "sev": "Atenção",
+        "titulo": "Movimentação de caixa sem classificação econômica",
+        "detalhe": "2 lançamento(s) a identificar",
+        "valor": 57000,
+        "go": "#/caixa",
         "corporativo": true
       },
       {

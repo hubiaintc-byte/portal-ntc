@@ -9,10 +9,13 @@ import type {
   EventoFin,
   FaturamentoFin,
   LivroFinanceiro,
+  MovimentoFin,
   PagamentoFin,
   ReceitaFin,
+  SaldoContaResumo,
   StatusOperacional,
 } from "@ntc/lib";
+import { resumoSaldosPorConta } from "@ntc/lib";
 import type { PayloadRequest } from "payload";
 
 import { temTela, type AcessoPainel } from "@/lib/cms/telas";
@@ -318,6 +321,22 @@ function contaDoDoc(d: Doc): ContaFin {
   };
 }
 
+function movimentoDoDoc(d: Doc): MovimentoFin {
+  return {
+    id: String(d.id),
+    data: str(d.data),
+    tipo: d.tipo === "Transferência" ? "Transferência" : "Ajuste/avulso",
+    contaId: idDe(d.conta as Relacao),
+    contaDestinoId: idDe(d.contaDestino as Relacao),
+    valor: num(d.valor),
+    descricao: str(d.descricao),
+    categoria: str(d.categoria),
+    centroCusto: str(d.centroCusto),
+    classificado: d.classificado !== false,
+    observacao: str(d.observacao),
+  };
+}
+
 const ordemNumerica = (a: { id: string }, b: { id: string }): number =>
   Number(a.id) - Number(b.id) || a.id.localeCompare(b.id);
 
@@ -334,13 +353,14 @@ export async function lerLivroFinanceiro(req?: PayloadRequest): Promise<LivroFin
     });
     return r.docs as unknown as Doc[];
   };
-  const [eventos, receitas, faturamentos, custos, pagamentos, contas, crm] = await Promise.all([
+  const [eventos, receitas, faturamentos, custos, pagamentos, contas, movimentos, crm] = await Promise.all([
     ler("fin-eventos"),
     ler("fin-receitas"),
     ler("fin-faturamentos"),
     ler("fin-custos"),
     ler("fin-pagamentos"),
     ler("fin-contas"),
+    ler("fin-movimentos"),
     payload
       .find({
         collection: "eventos-comerciais",
@@ -376,6 +396,7 @@ export async function lerLivroFinanceiro(req?: PayloadRequest): Promise<LivroFin
     custos: custosFin,
     pagamentos: pagamentos.map((d) => pagamentoDoDoc(d, eventoDoCusto)),
     contas: contas.map(contaDoDoc).sort(ordemNumerica),
+    movimentos: movimentos.map(movimentoDoDoc).sort(ordemNumerica),
   };
 }
 
@@ -393,7 +414,21 @@ export function recortarLivroPorTela(livro: LivroFinanceiro, acesso: AcessoPaine
     faturamentos: pode("fin-faturamentos") ? livro.faturamentos : [],
     custos: pode("fin-custos") ? livro.custos : [],
     pagamentos: pode("fin-pagamentos") ? livro.pagamentos : [],
+    movimentos: pode("fin-movimentos") ? livro.movimentos : [],
   };
+}
+
+/**
+ * Livro entregue à tela + saldo por conta (ruling R2 da fase 2). O saldo é
+ * calculado sobre o livro INTEIRO, antes do recorte: quem só tem Receber
+ * recebe os saldos que incluem transferências e saídas que não pode ver
+ * como lançamento. Pura.
+ */
+export function prepararLivroPorTela(
+  completo: LivroFinanceiro,
+  acesso: AcessoPainel,
+): { livro: LivroFinanceiro; saldosContas: SaldoContaResumo[] } {
+  return { saldosContas: resumoSaldosPorConta(completo), livro: recortarLivroPorTela(completo, acesso) };
 }
 
 /** Histórico de um lançamento, mais recente primeiro, com o nome de quem alterou. */
