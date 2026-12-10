@@ -6,7 +6,14 @@
  * D E T A L H A D A"…), que são normalizados para chaves compactas ("DATA",
  * "PROGRAMACAODETALHADA"). Seção ausente ⇒ campo null/vazio — o import nunca
  * falha por seção faltante (spec 2026-07-09 §1/§6).
+ *
+ * O molde 2027 ("Seminário Nacional") é lido por parsearFolderEvento2027.ts;
+ * a escolha é feita aqui, pela estrutura das páginas (ehMolde2027).
  */
+
+import { ehMolde2027, parsearFolderEvento2027 } from "./parsearFolderEvento2027";
+
+export { ehMolde2027 };
 
 export interface PalestranteFolder {
   nome: string;
@@ -450,7 +457,7 @@ function parsearPalestrantes(paginas: string[]): PalestranteFolder[] {
 
 // ---- valor, replay, plataforma -------------------------------------------
 
-function parsearValor(paginas: string[]): string | null {
+export function parsearValor(paginas: string[]): string | null {
   const idx = encontrarPagina(paginas, "INVESTIMENTO");
   if (idx < 0) return null;
   const linhas = linhasDePagina(em(paginas, idx));
@@ -462,7 +469,7 @@ function parsearValor(paginas: string[]): string | null {
   return null;
 }
 
-function parsearReplay(paginas: string[]): { replayDisponivel: boolean; prazoReplay: string | null } {
+export function parsearReplay(paginas: string[]): { replayDisponivel: boolean; prazoReplay: string | null } {
   for (const pagina of paginas) {
     const linhas = linhasDePagina(pagina);
     const i = linhas.findIndex((l) => chaveDeLinha(l) === "REPLAY");
@@ -480,13 +487,16 @@ function parsearReplay(paginas: string[]): { replayDisponivel: boolean; prazoRep
   return { replayDisponivel: false, prazoReplay: null };
 }
 
-function parsearPlataforma(paginas: string[]): string | null {
+export function parsearPlataforma(paginas: string[]): string | null {
   return encontrarPagina(paginas, "PLATAFORMAEVENTONNTC") >= 0 ? "EventON NTC" : null;
 }
 
 // ---- entrada principal ----------------------------------------------------
 
 export function parsearFolderEvento(paginas: string[]): DadosFolderEvento {
+  // Folders de 2027 ("Seminário Nacional") têm outro molde de páginas.
+  if (ehMolde2027(paginas)) return parsearFolderEvento2027(paginas);
+
   const capa = paginas[0] !== undefined ? parsearCapa(paginas[0]) : null;
   const { objetivo, publicoAlvo } = parsearObjetivoPublico(paginas);
   const replay = parsearReplay(paginas);
