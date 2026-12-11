@@ -29,6 +29,7 @@ const DADOS_VAZIOS: DadosFolderEvento = {
   replayDisponivel: false,
   prazoReplay: null,
   plataforma: null,
+  vertical: null,
 };
 
 interface DocLexical {

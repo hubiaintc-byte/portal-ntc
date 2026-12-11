@@ -10,10 +10,12 @@ import type { UsuarioAutenticado } from "@/lib/cms/autenticacao";
 import { executarEmTransacao } from "@/lib/crm/transacao";
 import { casarOuCriarPalestrantes } from "@/lib/importacaoPdf/casarOuCriarPalestrantes";
 import { textoParaLexical } from "@/lib/lexicalBuilders";
+import { extrairCapaDoFolder } from "@/lib/importacaoPdf/extrairCapa";
 import { extrairTextoPdf } from "@/lib/importacaoPdf/extrairTextoPdf";
+import { areaDaVertical } from "@/lib/importacaoPdf/verticalFolder";
 import { markdownParaLexical } from "@/lib/markdownLexical";
 import { montarCamposEvento } from "@/lib/importacaoPdf/montarCamposEvento";
-import { parsearFolderEvento } from "@/lib/importacaoPdf/parsearFolderEvento";
+import { ehMolde2027, parsearFolderEvento } from "@/lib/importacaoPdf/parsearFolderEvento";
 import { obterPayload } from "@/lib/payloadClient";
 
 import {
@@ -509,6 +511,54 @@ export async function criarEventoDePdf(arquivo: File): Promise<ResultadoImportac
         relatorio.preenchidos = montagem.preenchidos;
         relatorio.vazios = montagem.vazios;
         if (dados.nome) nome = dados.nome;
+
+        // Área pela marca da vertical na capa ("NTC Gestão Pública"…).
+        try {
+          const areas = await payload.find({
+            collection: "areas",
+            limit: 50,
+            depth: 0,
+            overrideAccess: true,
+          });
+          const areaId = areaDaVertical(
+            dados.vertical,
+            areas.docs.map((a) => ({ id: String(a.id), nome: typeof a.nome === "string" ? a.nome : "" })),
+          );
+          if (areaId) {
+            camposDoPdf.area = Number(areaId);
+            relatorio.preenchidos.push("Área");
+          } else {
+            relatorio.vazios.push("Área");
+          }
+        } catch {
+          relatorio.vazios.push("Área");
+        }
+
+        // Capa: no molde 2027 a foto da capa vem limpa (o filtro escuro é
+        // desenhado por cima); no de 2026 ela já vem escurecida e não serve.
+        if (ehMolde2027(paginas)) {
+          try {
+            const capa = await extrairCapaDoFolder(new Uint8Array(buffer));
+            if (capa) {
+              const midiaCapa = await payload.create({
+                collection: "media",
+                data: { alt: `Capa do evento ${nome}` },
+                file: {
+                  data: Buffer.from(capa),
+                  name: `capa-${slugify(nome, { lower: true, strict: true }).slice(0, 60) || "evento"}.jpg`,
+                  mimetype: "image/jpeg",
+                  size: capa.length,
+                },
+                overrideAccess: true,
+              });
+              camposDoPdf.imagemCapa = midiaCapa.id;
+              relatorio.preenchidos.push("Capa do evento");
+              relatorio.vazios = relatorio.vazios.filter((v) => v !== "Capa do evento");
+            }
+          } catch {
+            relatorio.avisos.push("Não foi possível extrair a capa do PDF — envie a capa manualmente.");
+          }
+        }
 
         // Adapta a Local API à superfície mínima tipada (interface mockável).
         const palestrantes = await casarOuCriarPalestrantes(

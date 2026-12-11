@@ -23,6 +23,7 @@ import {
   parsearReplay,
   parsearValor,
 } from "./parsearFolderEvento";
+import { verticalDaCapa } from "./verticalFolder";
 
 // ---- utilidades ----------------------------------------------------------
 
@@ -466,5 +467,6 @@ export function parsearFolderEvento2027(paginas: string[]): DadosFolderEvento {
     replayDisponivel: replay.replayDisponivel,
     prazoReplay: replay.prazoReplay,
     plataforma: parsearPlataforma(paginas),
+    vertical: paginas[0] !== undefined ? verticalDaCapa(paginas[0]) : null,
   };
 }

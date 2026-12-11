@@ -12,6 +12,7 @@
  */
 
 import { ehMolde2027, parsearFolderEvento2027 } from "./parsearFolderEvento2027";
+import { type VerticalFolder, verticalDaCapa } from "./verticalFolder";
 
 export { ehMolde2027 };
 
@@ -57,6 +58,8 @@ export interface DadosFolderEvento {
   replayDisponivel: boolean;
   prazoReplay: string | null;
   plataforma: string | null;
+  /** Vertical pela marca da capa ("NTC Gestão Pública"…), para casar a Área. */
+  vertical: VerticalFolder | null;
 }
 
 // ---- utilidades ----------------------------------------------------------
@@ -519,5 +522,6 @@ export function parsearFolderEvento(paginas: string[]): DadosFolderEvento {
     replayDisponivel: replay.replayDisponivel,
     prazoReplay: replay.prazoReplay,
     plataforma: parsearPlataforma(paginas),
+    vertical: paginas[0] !== undefined ? verticalDaCapa(paginas[0]) : null,
   };
 }
