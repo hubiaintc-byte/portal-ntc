@@ -506,6 +506,12 @@ export async function carregarConteudo(id: string): Promise<ConteudoCmsDetalhe |
   return obterConteudoCms(id);
 }
 
+/** Áreas para o select do evento (a Área é obrigatória para publicar). */
+export async function carregarAreasEvento(): Promise<{ id: string; nome: string }[]> {
+  if (!(await obterUsuarioCmsComTela(TELAS_EVENTOS))) return [];
+  return listarAreasCms();
+}
+
 export async function carregarAreas(): Promise<{ id: string; nome: string }[]> {
   if (!(await obterUsuarioCmsComTela(TELAS_CONTEUDOS))) return [];
   return listarAreasCms();

@@ -26,6 +26,7 @@ import { ehSlugProvisorio } from "./slugEvento";
 const campos: CamposEventoCompletos = {
   nome: "Seminário de Gestão Escolar",
   slug: "novo-evento-rascunho-abc",
+  areaId: "",
   dataInicio: "",
   dataFim: "",
   resumo: "",
@@ -106,7 +107,55 @@ describe("salvarCamposEvento (slug)", () => {
   });
 });
 
+describe("área do evento", () => {
+  it("grava a área escolhida como relação numérica", async () => {
+    findByID.mockResolvedValue({ slug: "novo-evento-rascunho-abc" });
+    update.mockResolvedValue({});
+    await salvarCamposEvento("9", { ...campos, areaId: "2" });
+    expect(update.mock.calls[0]?.[0].data.area).toBe(2);
+  });
+
+  it("sem área escolhida não sobrescreve a gravada", async () => {
+    findByID.mockResolvedValue({ slug: "novo-evento-rascunho-abc" });
+    update.mockResolvedValue({});
+    await salvarCamposEvento("9", campos);
+    expect(update.mock.calls[0]?.[0].data).not.toHaveProperty("area");
+  });
+});
+
 describe("publicarEvento", () => {
+  it("diz quais campos obrigatórios faltam para publicar", async () => {
+    update.mockRejectedValue(
+      new ValidationError({
+        collection: "eventos",
+        errors: [
+          { message: "This field is required.", path: "area" },
+          { message: "This field is required.", path: "imagemCapa" },
+        ],
+      }),
+    );
+    expect(await publicarEvento("9")).toEqual({
+      ok: false,
+      erro: "Para publicar, preencha: Área, Capa do evento.",
+    });
+  });
+
+  it("campo de linha repetível aparece pelo nome da seção, sem repetir", async () => {
+    update.mockRejectedValue(
+      new ValidationError({
+        collection: "eventos",
+        errors: [
+          { message: "x", path: "programacaoDetalhada.0.horario" },
+          { message: "x", path: "programacaoDetalhada.1.horario" },
+        ],
+      }),
+    );
+    expect(await publicarEvento("9")).toEqual({
+      ok: false,
+      erro: "Para publicar, preencha: Programação detalhada.",
+    });
+  });
+
   it("traduz a colisão de slug que só aparece ao publicar", async () => {
     update.mockRejectedValue(slugDuplicado());
     expect(await publicarEvento("9")).toEqual({ ok: false, erro: ERRO_SLUG });

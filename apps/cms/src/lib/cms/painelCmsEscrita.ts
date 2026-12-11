@@ -1,5 +1,6 @@
 import "server-only";
 
+import { ValidationError } from "payload";
 import type { Payload, PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
 import slugify from "slugify";
 
@@ -46,6 +47,8 @@ export interface ResultadoEscrita {
 export interface CamposEventoCompletos {
   nome: string;
   slug: string;
+  /** Id da Área (vertical); "" ⇒ não altera a gravada. Obrigatória para publicar. */
+  areaId: string;
   dataInicio: string;
   dataFim: string;
   resumo: string;
@@ -144,6 +147,8 @@ export async function salvarCamposEvento(
         // chave é omitida (string vazia estoura no timestamptz do Postgres);
         // o rascunho segue sem data até o editor preencher.
         ...(campos.dataInicio.trim().length > 0 ? { dataInicio: campos.dataInicio } : {}),
+        // Required: "" (placeholder "— selecionar —") não sobrescreve.
+        ...(campos.areaId.trim().length > 0 ? { area: Number(campos.areaId) } : {}),
         dataFim: ouNulo(campos.dataFim),
         resumo: campos.resumo,
         // Também required: "" (placeholder "— selecionar —") não sobrescreve.
@@ -189,6 +194,40 @@ export async function salvarCamposEvento(
 
 const ERRO_SLUG_EVENTO = "Já existe um evento com este endereço (slug).";
 
+/** Rótulos do painel para os campos obrigatórios que o Payload só cobra ao publicar. */
+const ROTULOS_CAMPOS_EVENTO: Record<string, string> = {
+  nome: "Nome",
+  slug: "Endereço (slug)",
+  area: "Área",
+  imagemCapa: "Capa do evento",
+  dataInicio: "Data de início",
+  modalidade: "Modalidade",
+  cargaHoraria: "Carga horária",
+  resumo: "Resumo",
+  programacaoDetalhada: "Programação detalhada",
+  faq: "Perguntas frequentes",
+};
+
+/**
+ * Rascunho (`draft: true`) não passa pelos `required` da coleção; o Publicar
+ * passa. A ValidationError traz os caminhos em `data.errors[].path`
+ * ("area", "programacaoDetalhada.0.horario"); vira a lista do que falta.
+ */
+function camposFaltandoParaPublicar(e: unknown): string | null {
+  if (!(e instanceof ValidationError)) return null;
+  const erros = (e.data as { errors?: { path?: unknown }[] } | null)?.errors;
+  if (!Array.isArray(erros) || erros.length === 0) return null;
+  const rotulos = [
+    ...new Set(
+      erros
+        .map((x) => (typeof x.path === "string" ? (x.path.split(".")[0] ?? "") : ""))
+        .filter((raiz) => raiz.length > 0)
+        .map((raiz) => ROTULOS_CAMPOS_EVENTO[raiz] ?? raiz),
+    ),
+  ];
+  return rotulos.length > 0 ? `Para publicar, preencha: ${rotulos.join(", ")}.` : null;
+}
+
 function traduzirErroEvento(e: unknown, padrao = "Erro ao salvar."): string {
   if (ehErroSlugDuplicado(e)) return ERRO_SLUG_EVENTO;
   const msg = e instanceof Error ? e.message : String(e);
@@ -229,7 +268,8 @@ export async function publicarEvento(id: string): Promise<ResultadoEscrita> {
     });
     return { ok: true };
   } catch (e) {
-    return { ok: false, erro: traduzirErroEvento(e, "Erro ao publicar.") };
+    if (ehErroSlugDuplicado(e)) return { ok: false, erro: ERRO_SLUG_EVENTO };
+    return { ok: false, erro: camposFaltandoParaPublicar(e) ?? traduzirErroEvento(e, "Erro ao publicar.") };
   }
 }
 

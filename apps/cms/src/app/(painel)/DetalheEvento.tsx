@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import type { EventoCmsDetalhe, PalestranteCmsResumo } from "@/lib/cms/painelCms";
 import type { CamposEventoCompletos } from "@/lib/cms/painelCmsEscrita";
 
-import { alternarPublicacaoEvento, salvarEvento } from "./acoes";
+import { alternarPublicacaoEvento, carregarAreasEvento, salvarEvento } from "./acoes";
 import { ehSlugProvisorio } from "@/lib/cms/slugEvento";
 
 import { CampoUpload } from "./CampoUpload";
@@ -28,6 +28,7 @@ function camposDe(evento: EventoCmsDetalhe): CamposEventoCompletos {
   return {
     nome: evento.titulo,
     slug: evento.slug,
+    areaId: evento.areaId ?? "",
     dataInicio: evento.dataInicioISO ?? "",
     dataFim: evento.dataFimISO ?? "",
     resumo: evento.resumo ?? "",
@@ -80,6 +81,21 @@ export function DetalheEvento({
   /** Publicar/despublicar gravou, mas a página do programa no site pode demorar (revalidação falhou). */
   const [avisoPublicacao, setAvisoPublicacao] = useState<string | null>(null);
   const [campos, setCampos] = useState<CamposEventoCompletos>(() => camposDe(eventoInicial));
+  const [areas, setAreas] = useState<{ id: string; nome: string }[]>([]);
+
+  // Opções do select de Área (só quem edita precisa delas).
+  useEffect(() => {
+    if (!podeEditar) return;
+    let ativo = true;
+    carregarAreasEvento()
+      .then((lista) => {
+        if (ativo) setAreas(lista);
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [podeEditar]);
 
   function mudar<K extends keyof CamposEventoCompletos>(chave: K, valor: CamposEventoCompletos[K]) {
     setCampos((c) => ({ ...c, [chave]: valor }));
@@ -176,6 +192,12 @@ export function DetalheEvento({
         </div>
       </div>
 
+      {!editando && erro && (
+        <p className="pcms-upload__erro" role="alert">
+          {erro}
+        </p>
+      )}
+
       {avisoPublicacao && (
         <p className="pcms-form-aviso" role="status">
           {avisoPublicacao}
@@ -239,6 +261,20 @@ export function DetalheEvento({
                 value={campos.dataFim}
                 onChange={(e) => mudar("dataFim", e.target.value)}
               />
+            </div>
+            <div className="pcms-field">
+              <label htmlFor="ed-area">Área</label>
+              <select id="ed-area" value={campos.areaId} onChange={(e) => mudar("areaId", e.target.value)}>
+                {/* Área é required no schema: a opção vazia é só placeholder. */}
+                <option value="" disabled>
+                  — selecionar —
+                </option>
+                {areas.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.nome}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="pcms-field">
               <label htmlFor="ed-modalidade">Modalidade</label>

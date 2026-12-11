@@ -66,6 +66,8 @@ export interface EventoCmsDetalhe extends EventoCmsResumo {
   slug: string;
   eyebrow: string | null;
   area: string | null;
+  /** Id da Área (vertical) para o select do editor, ou null se não houver. */
+  areaId: string | null;
   cargaHoraria: string | null;
   capaUrl: string | null;
   /** Capa: nome de exibição (filename da Media) para o painel de edição. */
@@ -320,6 +322,12 @@ export async function obterEventoCms(id: string): Promise<EventoCmsDetalhe | nul
     eyebrow: d.eyebrow ?? null,
     programa: nomeDeRelacao(d.programa, "sigla"),
     area: nomeDeRelacao(d.area),
+    areaId:
+      typeof d.area === "object" && d.area !== null
+        ? String((d.area as { id: string | number }).id)
+        : typeof d.area === "number" || typeof d.area === "string"
+          ? String(d.area)
+          : null,
     data: d.dataInicio ? FMT_DATA.format(parseDateLocal(d.dataInicio)) : "—",
     local: montarLocal(d.local, modalidade),
     modalidade: modalidade ? modalidade.charAt(0).toUpperCase() + modalidade.slice(1) : "—",
