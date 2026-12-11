@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import type { RelatorioImportacao } from "@/lib/cms/painelCmsEscrita";
+import { prepararPdfParaEnvio } from "@/lib/comprimirPdf/prepararPdfParaEnvio";
 
 import { importarEventoPdf } from "./acoes";
 
@@ -14,6 +15,7 @@ interface ModalImportarPdfProps {
 
 type Estado =
   | { fase: "selecao" }
+  | { fase: "comprimindo" }
   | { fase: "enviando" }
   | { fase: "sucesso"; nome: string; eventoId: string | null; relatorio: RelatorioImportacao | null }
   | { fase: "erro"; mensagem: string };
@@ -21,7 +23,7 @@ type Estado =
 /**
  * Modal de importação de folder PDF de evento.
  *
- * Sobe o PDF, extrai o texto e cria um Evento EM RASCUNHO com os campos
+ * Comprime o PDF no navegador (limite de 4,5 MB da Vercel), sobe, extrai o texto e cria um Evento EM RASCUNHO com os campos
  * preenchidos pelo parser de template (importarEventoPdf) e os palestrantes
  * vinculados (criados ocultos quando não existem). A fase de sucesso mostra o
  * relatório da extração e leva à tela de revisão editável antes de publicar.
@@ -54,11 +56,24 @@ export function ModalImportarPdf({ onFechar, onImportado }: ModalImportarPdfProp
       setEstado({ fase: "erro", mensagem: "Selecione um PDF primeiro." });
       return;
     }
-    setEstado({ fase: "enviando" });
-    const fd = new FormData();
-    fd.append("arquivo", file);
+    setEstado({ fase: "comprimindo" });
     iniciar(async () => {
-      const r = await importarEventoPdf(fd);
+      const preparo = await prepararPdfParaEnvio(file);
+      if (!preparo.ok) {
+        setEstado({ fase: "erro", mensagem: preparo.erro });
+        return;
+      }
+      setEstado({ fase: "enviando" });
+      const fd = new FormData();
+      fd.append("arquivo", preparo.arquivo);
+      let r: Awaited<ReturnType<typeof importarEventoPdf>>;
+      try {
+        r = await importarEventoPdf(fd);
+      } catch {
+        // Rede ou recusa da plataforma (ex.: 413): mensagem em vez de derrubar a tela.
+        setEstado({ fase: "erro", mensagem: "Não foi possível enviar o PDF. Tente de novo." });
+        return;
+      }
       if (r.ok) {
         setEstado({
           fase: "sucesso",
@@ -203,7 +218,7 @@ export function ModalImportarPdf({ onFechar, onImportado }: ModalImportarPdfProp
                 onClick={enviar}
                 disabled={enviando || !nomeArquivo}
               >
-                {enviando ? "Enviando…" : "Importar"}
+                {estado.fase === "comprimindo" ? "Comprimindo…" : enviando ? "Enviando…" : "Importar"}
               </button>
             </>
           )}

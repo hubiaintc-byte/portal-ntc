@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 
 import type { EventoCmsDetalhe } from "@/lib/cms/painelCms";
+import { prepararPdfParaEnvio } from "@/lib/comprimirPdf/prepararPdfParaEnvio";
 
 import { enviarMidia } from "./acoes";
 
@@ -18,7 +19,10 @@ interface CampoUploadProps {
   podeEnviar: boolean;
 }
 
-/** Campo de upload (capa ou PDF) — envia via Server Action e atualiza o pai. */
+/**
+ * Campo de upload (capa ou PDF) — envia via Server Action e atualiza o pai.
+ * O folder é comprimido no navegador antes (limite de 4,5 MB da Vercel).
+ */
 export function CampoUpload({
   eventoId,
   campo,
@@ -32,6 +36,7 @@ export function CampoUpload({
   const [enviando, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const [nomeArquivo, setNomeArquivo] = useState<string | null>(null);
+  const [comprimindo, setComprimindo] = useState(false);
 
   function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -39,11 +44,31 @@ export function CampoUpload({
     setNomeArquivo(file.name);
     setErro(null);
 
-    const fd = new FormData();
-    fd.append("arquivo", file);
-
     iniciar(async () => {
-      const { resultado, evento } = await enviarMidia(eventoId, campo, fd);
+      let envio = file;
+      if (campo === "folderPdf") {
+        setComprimindo(true);
+        const preparo = await prepararPdfParaEnvio(file);
+        setComprimindo(false);
+        if (!preparo.ok) {
+          setErro(preparo.erro);
+          setNomeArquivo(null);
+          return;
+        }
+        envio = preparo.arquivo;
+      }
+      const fd = new FormData();
+      fd.append("arquivo", envio);
+      let r: Awaited<ReturnType<typeof enviarMidia>>;
+      try {
+        r = await enviarMidia(eventoId, campo, fd);
+      } catch {
+        // Rede ou recusa da plataforma (ex.: 413): mensagem em vez de derrubar a tela.
+        setErro("Não foi possível enviar o arquivo. Tente de novo.");
+        setNomeArquivo(null);
+        return;
+      }
+      const { resultado, evento } = r;
       if (resultado.ok && evento) {
         onAtualizado(evento);
       } else {
@@ -81,7 +106,7 @@ export function CampoUpload({
         onClick={() => inputRef.current?.click()}
         disabled={enviando}
       >
-        {enviando ? "Enviando…" : "Escolher arquivo"}
+        {comprimindo ? "Comprimindo…" : enviando ? "Enviando…" : "Escolher arquivo"}
       </button>
       {erro && <p className="pcms-upload__erro">{erro}</p>}
     </div>
