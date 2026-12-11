@@ -23,8 +23,8 @@ type Estado =
 /**
  * Modal de importação de folder PDF de evento.
  *
- * Comprime o PDF no navegador (limite de 4,5 MB da Vercel), sobe, extrai o texto e cria um Evento EM RASCUNHO com os campos
- * preenchidos pelo parser de template (importarEventoPdf) e os palestrantes
+ * Comprime o PDF no navegador (limite de 4,5 MB da Vercel), sobe, extrai o
+ * texto e cria um Evento EM RASCUNHO com os campos preenchidos pelo parser de template (importarEventoPdf) e os palestrantes
  * vinculados (criados ocultos quando não existem). A fase de sucesso mostra o
  * relatório da extração e leva à tela de revisão editável antes de publicar.
  */

@@ -44,10 +44,11 @@ export function CampoUpload({
     setNomeArquivo(file.name);
     setErro(null);
 
+    // Fora da transição: dentro dela o estado só apareceria quando o envio terminasse.
+    if (campo === "folderPdf") setComprimindo(true);
     iniciar(async () => {
       let envio = file;
       if (campo === "folderPdf") {
-        setComprimindo(true);
         const preparo = await prepararPdfParaEnvio(file);
         setComprimindo(false);
         if (!preparo.ok) {
