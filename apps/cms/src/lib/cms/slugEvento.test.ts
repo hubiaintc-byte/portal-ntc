@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ehSlugProvisorio, slugParaSalvar, slugProvisorio } from "./slugEvento";
+import { ehSlugProvisorio, slugLivre, slugParaSalvar, slugProvisorio } from "./slugEvento";
 
 describe("slugParaSalvar", () => {
   it("provisório + digitado igual ao atual: gera a partir do nome", () => {
@@ -57,5 +57,35 @@ describe("slugProvisorio", () => {
     expect(
       slugParaSalvar({ slugDigitado: "novo-evento-abc", slugAtual: "novo-evento-abc", nome: "Outro nome" }),
     ).toBe("novo-evento-abc");
+  });
+});
+
+describe("slugLivre", () => {
+  it("devolve o slug do nome quando ninguém o usa", () => {
+    expect(slugLivre("Contratar para Não Faltar", [])).toBe("contratar-para-nao-faltar");
+  });
+
+  it("acrescenta -2 quando o slug do nome já existe", () => {
+    expect(slugLivre("SICX e Compras Expressas", ["sicx-e-compras-expressas"])).toBe(
+      "sicx-e-compras-expressas-2",
+    );
+  });
+
+  it("pula os sufixos já usados", () => {
+    expect(
+      slugLivre("SICX e Compras Expressas", [
+        "sicx-e-compras-expressas",
+        "sicx-e-compras-expressas-2",
+        "sicx-e-compras-expressas-3",
+      ]),
+    ).toBe("sicx-e-compras-expressas-4");
+  });
+
+  it("ignora slugs que só começam parecido", () => {
+    expect(slugLivre("SICX", ["sicx-e-compras-expressas"])).toBe("sicx");
+  });
+
+  it("cai em evento quando o nome não gera slug", () => {
+    expect(slugLivre("···", [])).toBe("evento");
   });
 });

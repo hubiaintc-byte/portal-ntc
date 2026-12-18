@@ -38,3 +38,17 @@ export function slugParaSalvar(p: { slugDigitado: string; slugAtual: string; nom
   }
   return p.slugAtual;
 }
+
+/**
+ * Slug do nome que não colide com `ocupados`: o próprio, ou com sufixo -2, -3…
+ * Usado na importação de PDF, em que o mesmo folder pode ser importado de novo
+ * enquanto o rascunho anterior ainda existe (o slug é único na coleção).
+ */
+export function slugLivre(nome: string, ocupados: readonly string[]): string {
+  const base = normalizar(nome) || "evento";
+  const usados = new Set(ocupados);
+  if (!usados.has(base)) return base;
+  let n = 2;
+  while (usados.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}

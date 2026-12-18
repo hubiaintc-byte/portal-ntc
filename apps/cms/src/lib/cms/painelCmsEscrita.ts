@@ -27,7 +27,7 @@ import {
   reordenarCards,
 } from "./cardsCorpoDocente";
 import { ehErroSlugDuplicado } from "./erroSlugDuplicado";
-import { NOME_EVENTO_EM_BRANCO, slugParaSalvar, slugProvisorio } from "./slugEvento";
+import { NOME_EVENTO_EM_BRANCO, slugLivre, slugParaSalvar, slugProvisorio } from "./slugEvento";
 
 /**
  * Escrita de eventos para o Painel Admin — via Local API do
@@ -467,8 +467,8 @@ function nomeProvisorioDePdf(nomeArquivo: string): string {
  * ficam para a etapa de "porta do PDF" + revisão humana no detalhe.
  *
  * `versions.drafts: true` em Eventos faz o Payload relaxar os campos required
- * quando `draft: true` — então o rascunho é criado sem capa/área/etc. `slug` é
- * gerado pelo hook `autoSlug("nome")` da coleção.
+ * quando `draft: true` — então o rascunho é criado sem capa/área/etc. O `slug`
+ * vem do nome, com sufixo se já estiver em uso (`slugLivre`).
  */
 export async function criarEventoDePdf(arquivo: File): Promise<ResultadoImportacao> {
   try {
@@ -619,11 +619,33 @@ export async function criarEventoDePdf(arquivo: File): Promise<ResultadoImportac
       camposDoPdf = {};
     }
 
+    // O mesmo folder pode ser importado de novo com o rascunho anterior ainda
+    // no painel; o slug é único, então o novo ganha sufixo (-2, -3…) em vez
+    // de a importação inteira falhar.
+    const slugDoNome = slugLivre(nome, []);
+    const parecidos = await payload.find({
+      collection: "eventos",
+      where: { slug: { like: slugDoNome } },
+      pagination: false,
+      depth: 0,
+      select: { slug: true },
+      overrideAccess: true,
+    });
+    const slug = slugLivre(
+      nome,
+      parecidos.docs.map((d) => (typeof d.slug === "string" ? d.slug : "")),
+    );
+    if (slug !== slugDoNome) {
+      relatorio.avisos.push(
+        `Já existe um evento com o endereço "${slugDoNome}" (provavelmente uma importação anterior deste folder). Este rascunho ficou com "${slug}"; ajuste o Endereço (slug) antes de publicar, se for o caso.`,
+      );
+    }
+
     const evento = await payload.create({
       collection: "eventos",
       // `camposDoPdf` é Record<string, unknown> (vindo do parser do PDF,
       // campos variáveis) e o rascunho é criado propositalmente sem
-      // slug/area/dataInicio/modalidade — ver comentário da função acima:
+      // area/dataInicio/modalidade — ver comentário da função acima:
       // `versions.drafts: true` na coleção faz o Payload relaxar os campos
       // required quando `draft: true`, então o cast reflete uma garantia de
       // runtime que o tipo gerado (pensado para o registro completo) não
@@ -631,6 +653,7 @@ export async function criarEventoDePdf(arquivo: File): Promise<ResultadoImportac
       data: {
         ...camposDoPdf,
         nome,
+        slug,
         folderPdf: media.id,
         _status: "draft",
       } as RequiredDataFromCollectionSlug<"eventos">,
@@ -640,6 +663,7 @@ export async function criarEventoDePdf(arquivo: File): Promise<ResultadoImportac
 
     return { ok: true, eventoId: String(evento.id), nome, relatorio };
   } catch (e) {
+    if (ehErroSlugDuplicado(e)) return { ok: false, erro: ERRO_SLUG_EVENTO };
     return { ok: false, erro: e instanceof Error ? e.message : "Erro ao importar o PDF." };
   }
 }
