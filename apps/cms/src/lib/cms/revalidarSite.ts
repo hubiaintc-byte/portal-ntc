@@ -128,25 +128,39 @@ export async function revalidarProgramasDoEvento(
   outrosProgramas: readonly (string | null)[] = [],
 ): Promise<boolean> {
   try {
-    const [evento, modulos] = await Promise.all([
-      payload.findByID({ collection: "eventos", id: eventoId, depth: 0, draft: true }),
-      payload.find({
-        collection: "modulos",
-        where: { eventosVinculados: { equals: eventoId } },
-        depth: 0,
-        limit: 50,
-        select: { programa: true },
-      }),
-    ]);
-    const ids = [idDe(evento.programa), ...modulos.docs.map((m) => idDe(m.programa)), ...outrosProgramas].filter(
-      (x): x is string => x !== null,
-    );
-    if (ids.length === 0) return true;
-    const dados = await Promise.all([...new Set(ids)].map((id) => lerSlugEArea(payload, id)));
-    const paginas = dados.filter((d) => d.slug).map((d) => ({ path: `/programas/${d.slug}` }));
-    return await pedirRevalidacao(semRepetir(paginas));
+    const paginas = await paginasDosProgramasDoEvento(payload, eventoId, outrosProgramas);
+    if (paginas.length === 0) return true;
+    return await pedirRevalidacao(paginas);
   } catch (e) {
     console.error("[revalidarSite] Falha ao ler o evento para revalidar o programa.", e);
     return false;
   }
+}
+
+/**
+ * Páginas `/programas/<slug>` que mostram o evento (campo `programa` e módulos
+ * com o evento em `eventosVinculados`). Lança se a leitura falhar; quem
+ * exclui o evento chama ANTES do delete, porque depois não há o que ler.
+ */
+export async function paginasDosProgramasDoEvento(
+  payload: Pick<Payload, "findByID" | "find">,
+  eventoId: string,
+  outrosProgramas: readonly (string | null)[] = [],
+): Promise<PedidoRevalidacao[]> {
+  const [evento, modulos] = await Promise.all([
+    payload.findByID({ collection: "eventos", id: eventoId, depth: 0, draft: true }),
+    payload.find({
+      collection: "modulos",
+      where: { eventosVinculados: { equals: eventoId } },
+      depth: 0,
+      limit: 50,
+      select: { programa: true },
+    }),
+  ]);
+  const ids = [idDe(evento.programa), ...modulos.docs.map((m) => idDe(m.programa)), ...outrosProgramas].filter(
+    (x): x is string => x !== null,
+  );
+  if (ids.length === 0) return [];
+  const dados = await Promise.all([...new Set(ids)].map((id) => lerSlugEArea(payload, id)));
+  return semRepetir(dados.filter((d) => d.slug).map((d) => ({ path: `/programas/${d.slug}` })));
 }

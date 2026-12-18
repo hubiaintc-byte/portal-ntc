@@ -5,13 +5,24 @@ const create = vi.fn();
 const update = vi.fn();
 const findByID = vi.fn();
 const find = vi.fn();
+const count = vi.fn();
+const remover = vi.fn();
+const pedirRevalidacao = vi.fn();
+const paginasDosProgramasDoEvento = vi.fn();
 
 vi.mock("@/lib/payloadClient", () => ({
-  obterPayload: async () => ({ create, update, findByID, find }),
+  obterPayload: async () => ({ create, update, findByID, find, count, delete: remover }),
+}));
+
+vi.mock("./revalidarSite", async (original) => ({
+  ...(await original<typeof import("./revalidarSite")>()),
+  pedirRevalidacao: (...a: unknown[]) => pedirRevalidacao(...a),
+  paginasDosProgramasDoEvento: (...a: unknown[]) => paginasDosProgramasDoEvento(...a),
 }));
 
 import {
   criarEventoEmBrancoCms,
+  excluirEventoCms,
   publicarEvento,
   salvarCamposEvento,
   type CamposEventoCompletos,
@@ -54,6 +65,14 @@ beforeEach(() => {
   findByID.mockReset();
   find.mockReset();
   find.mockResolvedValue({ docs: [] });
+  count.mockReset();
+  count.mockResolvedValue({ totalDocs: 0 });
+  remover.mockReset();
+  remover.mockResolvedValue({});
+  pedirRevalidacao.mockReset();
+  pedirRevalidacao.mockResolvedValue(true);
+  paginasDosProgramasDoEvento.mockReset();
+  paginasDosProgramasDoEvento.mockResolvedValue([]);
 });
 
 describe("criarEventoEmBrancoCms", () => {
@@ -164,5 +183,57 @@ describe("publicarEvento", () => {
   it("outros erros seguem com a mensagem original", async () => {
     update.mockRejectedValue(new Error("falhou"));
     expect(await publicarEvento("9")).toEqual({ ok: false, erro: "falhou" });
+  });
+});
+
+describe("excluirEventoCms", () => {
+  it("recusa evento que está em proposta do CRM, sem apagar", async () => {
+    findByID.mockResolvedValue({ id: 9, slug: "sicx", _status: "draft" });
+    count.mockResolvedValue({ totalDocs: 1 });
+    const r = await excluirEventoCms("9");
+    expect(r).toEqual({
+      ok: false,
+      erro: "Este evento está em 1 proposta do CRM. Tire-o da proposta antes de excluir.",
+    });
+    expect(remover).not.toHaveBeenCalled();
+  });
+
+  it("exclui rascunho sem pedir revalidação do site", async () => {
+    findByID.mockResolvedValue({ id: 9, slug: "sicx", _status: "draft" });
+    const r = await excluirEventoCms("9");
+    expect(r).toEqual({ ok: true });
+    expect(remover).toHaveBeenCalledWith(expect.objectContaining({ collection: "eventos", id: 9 }));
+    expect(pedirRevalidacao).not.toHaveBeenCalled();
+  });
+
+  it("exclui publicado e revalida Home, agenda, a página do evento e os programas", async () => {
+    findByID.mockResolvedValue({ id: 9, slug: "sicx", _status: "published" });
+    paginasDosProgramasDoEvento.mockResolvedValue([{ path: "/programas/agip" }]);
+    const r = await excluirEventoCms("9");
+    expect(r).toEqual({ ok: true });
+    // Páginas lidas antes do delete: depois não há evento para ler.
+    expect(Number(paginasDosProgramasDoEvento.mock.invocationCallOrder[0])).toBeLessThan(
+      Number(remover.mock.invocationCallOrder[0]),
+    );
+    expect(pedirRevalidacao).toHaveBeenCalledWith([
+      { path: "/" },
+      { path: "/agenda" },
+      { path: "/agenda/sicx" },
+      { path: "/programas/agip" },
+    ]);
+  });
+
+  it("revalidação que falha vira aviso, não erro", async () => {
+    findByID.mockResolvedValue({ id: 9, slug: "sicx", _status: "published" });
+    pedirRevalidacao.mockResolvedValue(false);
+    const r = await excluirEventoCms("9");
+    expect(r.ok).toBe(true);
+    expect(r.aviso).toBe("Evento excluído, mas a atualização no site pode levar alguns minutos.");
+  });
+
+  it("falha do delete volta como erro", async () => {
+    findByID.mockResolvedValue({ id: 9, slug: "sicx", _status: "draft" });
+    remover.mockRejectedValue(new Error("falhou"));
+    expect(await excluirEventoCms("9")).toEqual({ ok: false, erro: "falhou" });
   });
 });

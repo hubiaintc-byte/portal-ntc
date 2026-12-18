@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import type { EventoCmsDetalhe, PalestranteCmsResumo } from "@/lib/cms/painelCms";
 import type { CamposEventoCompletos } from "@/lib/cms/painelCmsEscrita";
 
-import { alternarPublicacaoEvento, carregarAreasEvento, salvarEvento } from "./acoes";
+import { alternarPublicacaoEvento, carregarAreasEvento, excluirEvento, salvarEvento } from "./acoes";
 import { ehSlugProvisorio } from "@/lib/cms/slugEvento";
 
 import { CampoUpload } from "./CampoUpload";
@@ -63,6 +63,8 @@ interface DetalheEventoProps {
    * palestrantes — a tela fica só leitura.
    */
   podeEditar: boolean;
+  /** Chamado depois de excluir: volta para a lista e recarrega os dados. */
+  onExcluido: (aviso: string | null) => void;
 }
 
 /** Tela cheia de detalhe de um evento — leitura + edição completa via CMS. */
@@ -72,6 +74,7 @@ export function DetalheEvento({
   onVoltar,
   edicaoInicial = false,
   podeEditar,
+  onExcluido,
 }: DetalheEventoProps) {
   const [evento, setEvento] = useState(eventoInicial);
   const [editando, setEditando] = useState(edicaoInicial && podeEditar);
@@ -80,6 +83,7 @@ export function DetalheEvento({
   const [erro, setErro] = useState<string | null>(null);
   /** Publicar/despublicar gravou, mas a página do programa no site pode demorar (revalidação falhou). */
   const [avisoPublicacao, setAvisoPublicacao] = useState<string | null>(null);
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const [campos, setCampos] = useState<CamposEventoCompletos>(() => camposDe(eventoInicial));
   const [areas, setAreas] = useState<{ id: string; nome: string }[]>([]);
 
@@ -151,6 +155,23 @@ export function DetalheEvento({
     });
   }
 
+  function excluir() {
+    setErro(null);
+    iniciarSalvar(async () => {
+      try {
+        const resultado = await excluirEvento(evento.id);
+        if (resultado.ok) {
+          onExcluido(resultado.aviso ?? null);
+          return;
+        }
+        setErro(resultado.erro ?? "Não foi possível excluir o evento.");
+      } catch {
+        setErro("Não foi possível excluir o evento. Tente de novo.");
+      }
+      setConfirmandoExclusao(false);
+    });
+  }
+
   return (
     <>
       <button type="button" className="pcms-breadcrumb" onClick={onVoltar}>
@@ -187,10 +208,42 @@ export function DetalheEvento({
               >
                 {evento.status === "publicado" ? "Despublicar" : "Publicar"}
               </button>
+              {!confirmandoExclusao && (
+                <button
+                  type="button"
+                  className="pcms-btn pcms-btn--perigo"
+                  onClick={() => setConfirmandoExclusao(true)}
+                  disabled={salvando}
+                >
+                  Excluir
+                </button>
+              )}
             </>
           )}
         </div>
       </div>
+
+      {podeEditar && !editando && confirmandoExclusao && (
+        <div className="pcms-form-aviso" role="group" aria-label="Confirmar exclusão do evento">
+          <p>
+            Excluir “{evento.titulo}”?{" "}
+            {evento.status === "publicado"
+              ? "A página do evento sai do site. Não há como desfazer."
+              : "Não há como desfazer."}
+          </p>
+          <button
+            type="button"
+            className="pcms-btn pcms-btn--ghost"
+            onClick={() => setConfirmandoExclusao(false)}
+            disabled={salvando}
+          >
+            Cancelar
+          </button>{" "}
+          <button type="button" className="pcms-btn pcms-btn--perigo" onClick={excluir} disabled={salvando}>
+            {salvando ? "Excluindo…" : "Confirmar exclusão"}
+          </button>
+        </div>
+      )}
 
       {!editando && erro && (
         <p className="pcms-upload__erro" role="alert">

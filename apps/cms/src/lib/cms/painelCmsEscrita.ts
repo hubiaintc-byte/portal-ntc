@@ -27,6 +27,8 @@ import {
   reordenarCards,
 } from "./cardsCorpoDocente";
 import { ehErroSlugDuplicado } from "./erroSlugDuplicado";
+import { contarPropostasDoEvento, motivoBloqueioExclusaoEvento } from "./exclusaoEvento";
+import { paginasDosProgramasDoEvento, pedirRevalidacao, type PedidoRevalidacao } from "./revalidarSite";
 import { NOME_EVENTO_EM_BRANCO, slugLivre, slugParaSalvar, slugProvisorio } from "./slugEvento";
 
 /**
@@ -195,6 +197,49 @@ export async function salvarCamposEvento(
 }
 
 const ERRO_SLUG_EVENTO = "Já existe um evento com este endereço (slug).";
+
+const AVISO_EXCLUSAO_SITE = "Evento excluído, mas a atualização no site pode levar alguns minutos.";
+
+/**
+ * Exclui o evento (rascunho ou publicado). Bloqueia se estiver em proposta do
+ * CRM (`motivoBloqueioExclusaoEvento`; o `beforeDelete` da coleção repete a
+ * regra). Evento publicado: a página some do site, então revalida Home,
+ * agenda, a página dele e as páginas de programa que o mostravam — estas
+ * lidas ANTES do delete. Mídias (capa, folder) ficam na biblioteca.
+ */
+export async function excluirEventoCms(id: string): Promise<ResultadoEscrita> {
+  try {
+    const payload = await obterPayload();
+    const evento = await payload.findByID({ collection: "eventos", id, depth: 0, draft: false, overrideAccess: true });
+    const motivo = motivoBloqueioExclusaoEvento(await contarPropostasDoEvento(payload, evento.id));
+    if (motivo) return { ok: false, erro: motivo };
+
+    const publicado = evento._status === "published";
+    let paginasDeProgramas: PedidoRevalidacao[] = [];
+    let leuProgramas = true;
+    if (publicado) {
+      try {
+        paginasDeProgramas = await paginasDosProgramasDoEvento(payload, String(evento.id));
+      } catch (e) {
+        console.error("[excluirEvento] Falha ao ler os programas do evento.", e);
+        leuProgramas = false;
+      }
+    }
+
+    await payload.delete({ collection: "eventos", id: evento.id, overrideAccess: true });
+
+    if (!publicado) return { ok: true };
+    const revalidou = await pedirRevalidacao([
+      { path: "/" },
+      { path: "/agenda" },
+      ...(evento.slug ? [{ path: `/agenda/${evento.slug}` }] : []),
+      ...paginasDeProgramas,
+    ]);
+    return revalidou && leuProgramas ? { ok: true } : { ok: true, aviso: AVISO_EXCLUSAO_SITE };
+  } catch (e) {
+    return { ok: false, erro: e instanceof Error ? e.message : "Não foi possível excluir o evento." };
+  }
+}
 
 /** Rótulos do painel para os campos obrigatórios que o Payload só cobra ao publicar. */
 const ROTULOS_CAMPOS_EVENTO: Record<string, string> = {

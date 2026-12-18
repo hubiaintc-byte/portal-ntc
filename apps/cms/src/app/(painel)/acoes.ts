@@ -30,6 +30,7 @@ import {
 import {
   criarEventoDePdf,
   criarEventoEmBrancoCms,
+  excluirEventoCms,
   definirOcultarPalestrante,
   despublicarConteudoCms,
   despublicarEvento,
@@ -182,6 +183,14 @@ export async function alternarPublicacaoEvento(
   if (resultado.ok) revalidatePath("/");
   const evento = resultado.ok ? await obterEventoCms(id) : null;
   return { resultado, evento };
+}
+
+/** Exclui o evento (rascunho ou publicado), salvo se estiver em proposta do CRM. */
+export async function excluirEvento(id: string): Promise<ResultadoEscrita> {
+  if (!(await obterUsuarioCmsComTela(TELAS_EVENTOS))) return RECUSADO_TELA;
+  const resultado = await excluirEventoCms(id);
+  if (resultado.ok) revalidatePath("/");
+  return resultado;
 }
 
 /** Vincula os palestrantes (ids) ao evento e devolve o detalhe atualizado. */

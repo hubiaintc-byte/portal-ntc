@@ -1,6 +1,7 @@
 import { acessoPorTela } from "../access/porTela";
 import type { CollectionConfig } from "payload";
 
+import { bloquearEventoEmProposta } from "../lib/cms/exclusaoEvento";
 import { autoSlug } from "../hooks/autoSlug";
 import { revalidatePage } from "../hooks/revalidatePage";
 import { seoFields } from "../shared/seoFields";
@@ -36,6 +37,8 @@ export const Eventos: CollectionConfig = {
     // desta coleção: sem ele, publicar um evento atualizava /agenda e a página
     // do evento, mas a Home só pegava a mudança no ISR seguinte (revalidate 1h).
     afterChange: [revalidatePage(["/", "/agenda", "/agenda/:slug"])],
+    // Proposta do CRM perderia o evento em silêncio (`_rels` em cascata).
+    beforeDelete: [bloquearEventoEmProposta],
   },
   fields: [
     {

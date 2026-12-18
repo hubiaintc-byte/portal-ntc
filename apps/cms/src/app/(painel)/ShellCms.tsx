@@ -211,6 +211,7 @@ export function ShellCms({
   // Mensagem do fluxo de palestrante mostrada na lista (falha ao abrir o
   // formulário, ou "salvo, mas não deu para reler").
   const [avisoPalestrante, setAvisoPalestrante] = useState<{ erro: boolean; texto: string } | null>(null);
+  const [avisoEvento, setAvisoEvento] = useState<string | null>(null);
 
   const ehAdministrador = capacidades.gerirUsuarios;
 
@@ -282,6 +283,7 @@ export function ShellCms({
   }
 
   function abrirEvento(id: string, emEdicao = false) {
+    setAvisoEvento(null);
     iniciarCarga(async () => {
       const det = await carregarEvento(id);
       if (det) {
@@ -403,6 +405,12 @@ export function ShellCms({
             setEventoDet(null);
             setEventoEmEdicao(false);
           }}
+          onExcluido={(aviso) => {
+            setEventoDet(null);
+            setEventoEmEdicao(false);
+            setAvisoEvento(aviso ?? "Evento excluído.");
+            router.refresh();
+          }}
         />
       ) : conteudoDet || criandoConteudo ? (
         <DetalheConteudo
@@ -454,6 +462,11 @@ export function ShellCms({
                 role={avisoPalestrante.erro ? "alert" : "status"}
               >
                 {avisoPalestrante.texto}
+              </p>
+            )}
+            {avisoEvento && tela === "eventos" && (
+              <p className="pcms-form-aviso" role="status">
+                {avisoEvento}
               </p>
             )}
             {tela === "dashboard" && (
