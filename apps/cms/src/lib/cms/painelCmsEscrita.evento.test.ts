@@ -38,6 +38,7 @@ const campos: CamposEventoCompletos = {
   nome: "Seminário de Gestão Escolar",
   slug: "novo-evento-rascunho-abc",
   areaId: "",
+  programaId: "",
   dataInicio: "",
   dataFim: "",
   resumo: "",
@@ -139,6 +140,29 @@ describe("área do evento", () => {
     update.mockResolvedValue({});
     await salvarCamposEvento("9", campos);
     expect(update.mock.calls[0]?.[0].data).not.toHaveProperty("area");
+  });
+});
+
+describe("programa do evento (vínculo opcional)", () => {
+  it("grava o programa escolhido como relação numérica", async () => {
+    findByID.mockResolvedValue({ slug: "novo-evento-rascunho-abc" });
+    update.mockResolvedValue({});
+    await salvarCamposEvento("9", { ...campos, programaId: "7" });
+    expect(update.mock.calls[0]?.[0].data.programa).toBe(7);
+  });
+
+  it("sem programa grava o evento como avulso (desvincula)", async () => {
+    findByID.mockResolvedValue({ slug: "novo-evento-rascunho-abc" });
+    update.mockResolvedValue({});
+    await salvarCamposEvento("9", campos);
+    expect(update.mock.calls[0]?.[0].data.programa).toBeNull();
+  });
+
+  it("recusa id de programa que não é número, sem gravar", async () => {
+    findByID.mockResolvedValue({ slug: "novo-evento-rascunho-abc" });
+    const r = await salvarCamposEvento("9", { ...campos, programaId: "abc" });
+    expect(r.ok).toBe(false);
+    expect(update).not.toHaveBeenCalled();
   });
 });
 

@@ -41,14 +41,16 @@ export function EventoOnlineLayout({ evento }: EventoOnlineLayoutProps) {
             </div>
             <h1 dangerouslySetInnerHTML={{ __html: hero.h1Html }} />
             <p className="evt-hero-sub">{hero.sub}</p>
-            <div className="evt-hero-program-binding">
-              <span>{hero.programBinding.texto}</span>
-              <strong>
-                <a href={hero.programBinding.href} data-cms-link={hero.programBinding.cmsLink}>
-                  {hero.programBinding.nomePrograma}
-                </a>
-              </strong>
-            </div>
+            {hero.programBinding.nomePrograma && (
+              <div className="evt-hero-program-binding">
+                <span>{hero.programBinding.texto}</span>
+                <strong>
+                  <a href={hero.programBinding.href} data-cms-link={hero.programBinding.cmsLink}>
+                    {hero.programBinding.nomePrograma}
+                  </a>
+                </strong>
+              </div>
+            )}
             <div className="evt-hero-ctas">
               {hero.ctas
                 .filter((cta) => {

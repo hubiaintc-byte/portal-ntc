@@ -18,6 +18,7 @@ import type {
   Especialista,
   Evento as EventoCMS,
   Media,
+  Programa,
 } from "@ntc/types/payload-types";
 
 import { imagemOtimizada } from "@/lib/imagemOtimizada";
@@ -278,12 +279,26 @@ function adaptarHero(doc: EventoCMS, formato: FormatoEvento): HeroEvento {
     tags,
     h1: doc.nome ?? "",
     sub: doc.resumo ?? "",
-    programBinding: {
-      texto: "",
-      href: "#",
-      nomePrograma: "",
-    },
+    programBinding: vinculoComPrograma(doc.programa),
     ctas: [],
+  };
+}
+
+/**
+ * "Integra o programa SIGLA — Nome", quando o evento está vinculado a um
+ * programa. O vínculo é opcional: evento avulso devolve tudo vazio e o
+ * layout esconde o bloco.
+ */
+export function vinculoComPrograma(programa: EventoCMS["programa"]): HeroEvento["programBinding"] {
+  if (typeof programa !== "object" || programa === null || !programa.slug) {
+    return { texto: "", href: "", nomePrograma: "" };
+  }
+  const p = programa as Programa;
+  return {
+    texto: "Integra o programa",
+    href: `/programas/${p.slug}`,
+    cmsLink: `programa-${p.sigla ?? p.slug}`,
+    nomePrograma: p.nomeCompleto ? `${p.sigla} — ${p.nomeCompleto}` : (p.sigla ?? ""),
   };
 }
 

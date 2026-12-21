@@ -42,17 +42,19 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
           </div>
           <h1>{evento.hero.h1}</h1>
           <p className="event-hero-sub">{evento.hero.sub}</p>
-          <div className="event-hero-program-binding">
-            <span>{evento.hero.programBinding.texto}</span>
-            <strong>
-              <a
-                href={evento.hero.programBinding.href}
-                data-cms-link={evento.hero.programBinding.cmsLink}
-              >
-                {evento.hero.programBinding.nomePrograma}
-              </a>
-            </strong>
-          </div>
+          {evento.hero.programBinding.nomePrograma && (
+            <div className="event-hero-program-binding">
+              <span>{evento.hero.programBinding.texto}</span>
+              <strong>
+                <a
+                  href={evento.hero.programBinding.href}
+                  data-cms-link={evento.hero.programBinding.cmsLink}
+                >
+                  {evento.hero.programBinding.nomePrograma}
+                </a>
+              </strong>
+            </div>
+          )}
           <div
             style={{
               display: "flex",

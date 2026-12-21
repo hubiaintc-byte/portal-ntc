@@ -68,6 +68,8 @@ export interface EventoCmsDetalhe extends EventoCmsResumo {
   area: string | null;
   /** Id da Área (vertical) para o select do editor, ou null se não houver. */
   areaId: string | null;
+  /** Id do programa vinculado, ou null para evento avulso (o vínculo é opcional). */
+  programaId: string | null;
   cargaHoraria: string | null;
   capaUrl: string | null;
   /** Capa: nome de exibição (filename da Media) para o painel de edição. */
@@ -321,6 +323,7 @@ export async function obterEventoCms(id: string): Promise<EventoCmsDetalhe | nul
     slug: d.slug ?? "",
     eyebrow: d.eyebrow ?? null,
     programa: nomeDeRelacao(d.programa, "sigla"),
+    programaId: idDaRelacao(d.programa),
     area: nomeDeRelacao(d.area),
     areaId:
       typeof d.area === "object" && d.area !== null
@@ -653,6 +656,28 @@ export async function listarAreasCms(): Promise<{ id: string; nome: string }[]> 
   return res.docs.map((d) => {
     const doc = d as unknown as { id: string | number; nome?: string };
     return { id: String(doc.id), nome: doc.nome ?? "(sem nome)" };
+  });
+}
+
+/**
+ * Programas que um evento pode integrar: só os publicados, como nos demais
+ * selects de programa (rascunho não está no site). O vínculo é opcional.
+ */
+export async function listarProgramasParaEventoCms(): Promise<{ id: string; rotulo: string }[]> {
+  const payload = await obterPayload();
+  const res = await payload.find({
+    collection: "programas",
+    depth: 0,
+    limit: 200,
+    draft: false,
+    where: { _status: { equals: "published" } },
+    sort: "sigla",
+    select: { sigla: true, nomeCompleto: true },
+  });
+  return res.docs.map((d) => {
+    const doc = d as unknown as { id: string | number; sigla?: string | null; nomeCompleto?: string | null };
+    const sigla = doc.sigla ?? "";
+    return { id: String(doc.id), rotulo: doc.nomeCompleto ? `${sigla} · ${doc.nomeCompleto}` : sigla };
   });
 }
 

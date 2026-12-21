@@ -5,7 +5,13 @@ import { useEffect, useState, useTransition } from "react";
 import type { EventoCmsDetalhe, PalestranteCmsResumo } from "@/lib/cms/painelCms";
 import type { CamposEventoCompletos } from "@/lib/cms/painelCmsEscrita";
 
-import { alternarPublicacaoEvento, carregarAreasEvento, excluirEvento, salvarEvento } from "./acoes";
+import {
+  alternarPublicacaoEvento,
+  carregarAreasEvento,
+  carregarProgramasEvento,
+  excluirEvento,
+  salvarEvento,
+} from "./acoes";
 import { ehSlugProvisorio } from "@/lib/cms/slugEvento";
 
 import { CampoUpload } from "./CampoUpload";
@@ -29,6 +35,7 @@ function camposDe(evento: EventoCmsDetalhe): CamposEventoCompletos {
     nome: evento.titulo,
     slug: evento.slug,
     areaId: evento.areaId ?? "",
+    programaId: evento.programaId ?? "",
     dataInicio: evento.dataInicioISO ?? "",
     dataFim: evento.dataFimISO ?? "",
     resumo: evento.resumo ?? "",
@@ -86,14 +93,20 @@ export function DetalheEvento({
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const [campos, setCampos] = useState<CamposEventoCompletos>(() => camposDe(eventoInicial));
   const [areas, setAreas] = useState<{ id: string; nome: string }[]>([]);
+  const [programas, setProgramas] = useState<{ id: string; rotulo: string }[]>([]);
 
-  // Opções do select de Área (só quem edita precisa delas).
+  // Opções dos selects de Área e Programa (só quem edita precisa delas).
   useEffect(() => {
     if (!podeEditar) return;
     let ativo = true;
     carregarAreasEvento()
       .then((lista) => {
         if (ativo) setAreas(lista);
+      })
+      .catch(() => {});
+    carregarProgramasEvento()
+      .then((lista) => {
+        if (ativo) setProgramas(lista);
       })
       .catch(() => {});
     return () => {
@@ -325,6 +338,26 @@ export function DetalheEvento({
                 {areas.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="pcms-field">
+              <label htmlFor="ed-programa">Programa (opcional)</label>
+              <select
+                id="ed-programa"
+                value={campos.programaId}
+                onChange={(e) => mudar("programaId", e.target.value)}
+              >
+                <option value="">Nenhum — evento avulso</option>
+                {/* O programa já vinculado fica na lista mesmo fora dos publicados
+                    (ou se a lista não carregou), para salvar não o desvincular. */}
+                {campos.programaId && !programas.some((p) => p.id === campos.programaId) && (
+                  <option value={campos.programaId}>{evento.programa ?? "Programa vinculado"}</option>
+                )}
+                {programas.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.rotulo}
                   </option>
                 ))}
               </select>

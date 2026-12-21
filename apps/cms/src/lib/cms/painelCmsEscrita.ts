@@ -53,6 +53,8 @@ export interface CamposEventoCompletos {
   slug: string;
   /** Id da Área (vertical); "" ⇒ não altera a gravada. Obrigatória para publicar. */
   areaId: string;
+  /** Id do programa que o evento integra; "" ⇒ evento avulso (sem programa). */
+  programaId: string;
   dataInicio: string;
   dataFim: string;
   resumo: string;
@@ -111,6 +113,9 @@ export async function salvarCamposEvento(
   try {
     const erroLinhas = validarLinhas(campos);
     if (erroLinhas) return { ok: false, erro: erroLinhas };
+    if (campos.programaId.trim().length > 0 && !/^\d+$/.test(campos.programaId.trim())) {
+      return { ok: false, erro: "Programa inválido. Recarregue a página e escolha de novo." };
+    }
 
     const payload = await obterPayload();
     const atual = (await payload.findByID({ collection: "eventos", id, draft: true, depth: 0 })) as {
@@ -153,6 +158,8 @@ export async function salvarCamposEvento(
         ...(campos.dataInicio.trim().length > 0 ? { dataInicio: campos.dataInicio } : {}),
         // Required: "" (placeholder "— selecionar —") não sobrescreve.
         ...(campos.areaId.trim().length > 0 ? { area: Number(campos.areaId) } : {}),
+        // Vínculo opcional: "" desvincula (evento avulso).
+        programa: campos.programaId.trim().length > 0 ? Number(campos.programaId) : null,
         dataFim: ouNulo(campos.dataFim),
         resumo: campos.resumo,
         // Também required: "" (placeholder "— selecionar —") não sobrescreve.

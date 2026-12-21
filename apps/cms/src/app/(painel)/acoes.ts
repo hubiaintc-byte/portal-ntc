@@ -15,6 +15,7 @@ import {
 import { acessoDoUsuario, temTela, type TelaPainel } from "@/lib/cms/telas";
 import {
   listarAreasCms,
+  listarProgramasParaEventoCms,
   listarCardsCorpoDocenteCms,
   listarConteudosCms,
   listarOpcoesPalestranteCms,
@@ -519,6 +520,11 @@ export async function carregarConteudo(id: string): Promise<ConteudoCmsDetalhe |
 export async function carregarAreasEvento(): Promise<{ id: string; nome: string }[]> {
   if (!(await obterUsuarioCmsComTela(TELAS_EVENTOS))) return [];
   return listarAreasCms();
+}
+
+export async function carregarProgramasEvento(): Promise<{ id: string; rotulo: string }[]> {
+  if (!(await obterUsuarioCmsComTela(TELAS_EVENTOS))) return [];
+  return listarProgramasParaEventoCms();
 }
 
 export async function carregarAreas(): Promise<{ id: string; nome: string }[]> {
