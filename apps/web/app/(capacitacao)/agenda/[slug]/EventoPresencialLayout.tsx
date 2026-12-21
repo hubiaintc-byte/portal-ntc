@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import { fundoResponsivo, imgResponsiva } from "@/lib/imagemLocal";
 
-import type { EventoHibrido, EventoPresencial } from "./conteudoEventos";
+import type { EventoHibrido, EventoOnline, EventoPresencial } from "./conteudoEventos";
 import { CountdownSidebar } from "./CountdownSidebar";
 import { EventoSubnav } from "./EventoSubnav";
 import { CtaComPrazo } from "./InscricoesAbertas";
@@ -15,9 +15,14 @@ import { FaqEvento } from "./FaqEvento";
  * linhas 2325-2846. 16 blocos editoriais + sidebar + related events.
  *
  * Header/Footer/InteracoesScroll vêm de (capacitacao)/layout.tsx já existente.
+ *
+ * Também é o layout dos eventos ONLINE cadastrados só no CMS: o
+ * EventoOnlineLayout depende dos blocos `*Online` que só os eventos estáticos
+ * têm, e com um evento do CMS saía praticamente vazio. Aqui as seções vêm dos
+ * campos genéricos que o CMS preenche; sem local, o bloco Local some.
  */
 interface EventoPresencialLayoutProps {
-  evento: EventoPresencial | EventoHibrido;
+  evento: EventoPresencial | EventoHibrido | EventoOnline;
 }
 
 export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) {
@@ -250,7 +255,8 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
               )}
 
               {/* 5.8 LOCAL (só presencial) */}
-              {(evento.local.venueInfo.titulo.trim() !== "" ||
+              {"local" in evento &&
+                (evento.local.venueInfo.titulo.trim() !== "" ||
                 evento.local.venueInfo.enderecoLinhas.length > 0) && (
                 <article className="event-section fade-in" id="local">
                   <p className="eyebrow">{evento.local.eyebrow}</p>

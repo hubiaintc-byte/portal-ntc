@@ -83,6 +83,8 @@ export default async function EventoPage({ params }: PageProps) {
     case "hibrido":
       return <EventoPresencialLayout evento={evento} />;
     case "online":
-      return <EventoOnlineLayout evento={evento} />;
+      // Estático online já saiu acima; aqui só chega evento do CMS, que não
+      // tem os blocos do layout online (sairia vazio) — usa o genérico.
+      return <EventoPresencialLayout evento={evento} />;
   }
 }
