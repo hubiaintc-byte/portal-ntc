@@ -491,7 +491,7 @@ const eventoProsusBrasilia: EventoPresencial = {
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
     {
       texto: "Eventos presenciais",
-      href: "/capacitacao/agenda",
+      href: "/agenda",
       cmsLink: "eventos-presenciais",
     },
     { texto: "Seminário PROSUS+ · Brasília", current: true },
@@ -970,7 +970,7 @@ const eventoEdutecM01: EventoOnline = {
   crumb: [
     { texto: "Grupo NTC", href: "/", cmsLink: "home" },
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
-    { texto: "Eventos online", href: "/capacitacao/agenda", cmsLink: "eventos-online" },
+    { texto: "Eventos online", href: "/agenda", cmsLink: "eventos-online" },
     { texto: "Seminário EDUTEC · Cultura Digital", current: true },
   ],
   hero: { tags: [], h1: "", sub: "", programBinding: { texto: "", href: "", nomePrograma: "" }, ctas: [] },
@@ -1326,7 +1326,7 @@ const eventoEdutecM02: EventoOnline = {
   crumb: [
     { texto: "Grupo NTC", href: "/", cmsLink: "home" },
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
-    { texto: "Eventos online", href: "/capacitacao/agenda", cmsLink: "eventos-online" },
+    { texto: "Eventos online", href: "/agenda", cmsLink: "eventos-online" },
     { texto: "Seminário EDUTEC · Fluência Digital Docente", current: true },
   ],
   hero: { tags: [], h1: "", sub: "", programBinding: { texto: "", href: "", nomePrograma: "" }, ctas: [] },
@@ -1682,7 +1682,7 @@ const eventoEdutecM04: EventoOnline = {
   crumb: [
     { texto: "Grupo NTC", href: "/", cmsLink: "home" },
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
-    { texto: "Eventos online", href: "/capacitacao/agenda", cmsLink: "eventos-online" },
+    { texto: "Eventos online", href: "/agenda", cmsLink: "eventos-online" },
     { texto: "Seminário EDUTEC · Currículo e Computação", current: true },
   ],
   hero: { tags: [], h1: "", sub: "", programBinding: { texto: "", href: "", nomePrograma: "" }, ctas: [] },
@@ -2025,7 +2025,7 @@ const eventoProgeM01: EventoOnline = {
   crumb: [
     { texto: "Grupo NTC", href: "/", cmsLink: "home" },
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
-    { texto: "Eventos online", href: "/capacitacao/agenda", cmsLink: "eventos-online" },
+    { texto: "Eventos online", href: "/agenda", cmsLink: "eventos-online" },
     { texto: "Seminário PROGE · Gestão Escolar em Transformação", current: true },
   ],
   hero: { tags: [], h1: "", sub: "", programBinding: { texto: "", href: "", nomePrograma: "" }, ctas: [] },
@@ -2383,7 +2383,7 @@ const eventoProgeM03: EventoOnline = {
   crumb: [
     { texto: "Grupo NTC", href: "/", cmsLink: "home" },
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
-    { texto: "Eventos online", href: "/capacitacao/agenda", cmsLink: "eventos-online" },
+    { texto: "Eventos online", href: "/agenda", cmsLink: "eventos-online" },
     { texto: "Seminário PROGE · Coordenação Pedagógica Estratégica", current: true },
   ],
   hero: { tags: [], h1: "", sub: "", programBinding: { texto: "", href: "", nomePrograma: "" }, ctas: [] },

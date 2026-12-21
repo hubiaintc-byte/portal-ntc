@@ -85,6 +85,9 @@ const nextConfig: NextConfig = {
       { source: "/programas/proaps/:resto*", destination: "/programas/proaps-plus/:resto*", permanent: true },
       { source: "/programas/prosus", destination: "/programas/prosus-plus", permanent: true },
       { source: "/programas/prosus/:resto*", destination: "/programas/prosus-plus/:resto*", permanent: true },
+      // A agenda mora em /agenda; links antigos para /capacitacao/agenda
+      // (já corrigidos no código) e de fora do site caem nela.
+      { source: "/capacitacao/agenda", destination: "/agenda", permanent: true },
     ];
   },
 };

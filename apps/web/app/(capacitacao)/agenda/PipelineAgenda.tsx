@@ -22,7 +22,6 @@ import {
   FILTRO_AREA,
   FILTRO_CIDADE,
   FILTRO_FORMATO,
-  FILTRO_MES,
   FILTRO_MODALIDADE,
   FILTRO_PROGRAMA_GROUPS,
   FILTRO_SORT,
@@ -30,6 +29,7 @@ import {
   PERPAGE_OPCOES,
   TABS_AGENDA,
 } from "./conteudoAgenda";
+import { abaInicial, opcoesDeMes, rotuloDoMes } from "./filtrosAgenda";
 
 // =============================================================
 //  PipelineAgenda · client component
@@ -215,18 +215,19 @@ function abaDaUrl(valor: string | null): TabSlug {
 function SincronizaUrl({
   aoMudar,
 }: {
-  aoMudar: (tab: TabSlug, modalidade: EstadoAgenda["modalidade"]) => void;
+  aoMudar: (tab: TabSlug | null, modalidade: EstadoAgenda["modalidade"]) => void;
 }) {
   const params = useSearchParams();
   const tab = params.get("tab");
   const modalidade = params.get("modalidade");
   useEffect(() => {
-    aoMudar(abaDaUrl(tab), modalidadeDaUrl(modalidade));
+    // Sem ?tab= na URL vale a aba inicial da página (ver abaInicial).
+    aoMudar(tab === null ? null : abaDaUrl(tab), modalidadeDaUrl(modalidade));
   }, [tab, modalidade, aoMudar]);
   return null;
 }
 
-function readURL(): Partial<EstadoAgenda> {
+function readURL(mesesValidos: readonly string[]): Partial<EstadoAgenda> {
   if (typeof window === "undefined") return {};
   const p = new URLSearchParams(window.location.search);
   const out: Partial<EstadoAgenda> = {};
@@ -254,7 +255,7 @@ function readURL(): Partial<EstadoAgenda> {
     out.cidade = cidade as CidadeSlug;
   }
   const mes = p.get("mes");
-  if (mes && FILTRO_MES.some((o) => o.value === mes && o.value)) {
+  if (mes && mesesValidos.includes(mes)) {
     out.mes = mes;
   }
   const sort = p.get("sort");
@@ -278,10 +279,10 @@ function readURL(): Partial<EstadoAgenda> {
   return out;
 }
 
-function writeURL(state: EstadoAgenda): void {
+function writeURL(state: EstadoAgenda, abaPadrao: TabSlug): void {
   if (typeof window === "undefined") return;
   const p = new URLSearchParams();
-  if (state.tab !== DEFAULTS.tab) p.set("tab", state.tab);
+  if (state.tab !== abaPadrao) p.set("tab", state.tab);
   if (state.area) p.set("area", state.area);
   if (state.programa) p.set("programa", state.programa);
   if (state.formato) p.set("formato", state.formato);
@@ -300,7 +301,14 @@ function writeURL(state: EstadoAgenda): void {
 // ----------------- Componente principal -----------------
 
 export function PipelineAgenda({ eventos }: PipelineAgendaProps) {
-  const [state, setState] = useState<EstadoAgenda>(ESTADO_INICIAL);
+  // Aba em que a página abre: "Inscrições abertas", ou a primeira com evento
+  // se ela estiver vazia. Calculada uma vez, igual no servidor e no navegador,
+  // para o HTML já sair com os eventos (antes saía "Nenhum evento encontrado").
+  const [abaPadrao] = useState<TabSlug>(() =>
+    abaInicial(eventos.map((e) => comAbaDoMomento(e, new Date()))),
+  );
+  const opcoesMes = useMemo(() => opcoesDeMes(eventos), [eventos]);
+  const [state, setState] = useState<EstadoAgenda>(() => ({ ...ESTADO_INICIAL, tab: abaPadrao }));
   const [advancedAberto, setAdvancedAberto] = useState(false);
   const [mobileAberto, setMobileAberto] = useState(false);
   const [hidratado, setHidratado] = useState(false);
@@ -328,10 +336,10 @@ export function PipelineAgenda({ eventos }: PipelineAgendaProps) {
   );
 
   const clearAll = useCallback(() => {
-    setState(ESTADO_INICIAL);
+    setState({ ...ESTADO_INICIAL, tab: abaPadrao });
     setBuscaLocal("");
     track("filters_clear_all");
-  }, []);
+  }, [abaPadrao]);
 
   const removerFiltro = useCallback((key: keyof EstadoAgenda) => {
     setState((s) => ({ ...s, [key]: ESTADO_INICIAL[key], page: 1 }));
@@ -349,25 +357,29 @@ export function PipelineAgenda({ eventos }: PipelineAgendaProps) {
 
   // Hidratação inicial: lê querystring e aplica ao estado.
   useEffect(() => {
-    const fromUrl = readURL();
+    const fromUrl = readURL(opcoesMes.map((o) => o.value).filter(Boolean));
     if (Object.keys(fromUrl).length > 0) {
       setState((s) => ({ ...s, ...fromUrl }));
       if (fromUrl.busca) setBuscaLocal(fromUrl.busca);
     }
     setHidratado(true);
-  }, []);
+  }, [opcoesMes]);
 
-  const aoMudarUrl = useCallback((tab: TabSlug, modalidade: EstadoAgenda["modalidade"]) => {
-    setState((s) =>
-      s.tab === tab && s.modalidade === modalidade ? s : { ...s, tab, modalidade, page: 1 },
-    );
-  }, []);
+  const aoMudarUrl = useCallback(
+    (tabDaUrl: TabSlug | null, modalidade: EstadoAgenda["modalidade"]) => {
+      const tab = tabDaUrl ?? abaPadrao;
+      setState((s) =>
+        s.tab === tab && s.modalidade === modalidade ? s : { ...s, tab, modalidade, page: 1 },
+      );
+    },
+    [abaPadrao],
+  );
 
   // URL sync: re-escreve querystring a cada mudança (após hidratação).
   useEffect(() => {
     if (!hidratado) return;
-    writeURL(state);
-  }, [state, hidratado]);
+    writeURL(state, abaPadrao);
+  }, [state, hidratado, abaPadrao]);
 
   // Relógio para recálculo do selo de deadline. Atualiza a cada 30s e
   // após o mount (evita mismatch SSR/CSR: durante SSR usamos new Date()
@@ -572,7 +584,7 @@ export function PipelineAgenda({ eventos }: PipelineAgendaProps) {
                 value={state.mes}
                 onChange={(e) => onMudarFiltro("mes", e.target.value, "filter_change")}
               >
-                {FILTRO_MES.map((o) => (
+                {opcoesMes.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
@@ -918,10 +930,7 @@ function chipsAplicados(state: EstadoAgenda): { key: ChipKey; label: string }[] 
     items.push({ key: "modalidade", label: LABELS.modalidade[state.modalidade] });
   }
   if (state.cidade) items.push({ key: "cidade", label: LABELS.cidade[state.cidade] });
-  if (state.mes) {
-    const mesLabel = LABELS.mes[state.mes];
-    if (mesLabel) items.push({ key: "mes", label: mesLabel });
-  }
+  if (state.mes) items.push({ key: "mes", label: rotuloDoMes(state.mes) });
   if (state.busca) items.push({ key: "busca", label: `"${state.busca}"` });
   return items;
 }

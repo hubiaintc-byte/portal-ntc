@@ -291,7 +291,7 @@ const moduloEdutecM01: Modulo = {
   crumb: [
     { texto: "Grupo NTC", href: "/", cmsLink: "home" },
     { texto: "Capacitação", href: "/capacitacao", cmsLink: "agenda-completa" },
-    { texto: "Eventos online", href: "/capacitacao/agenda", cmsLink: "eventos-online" },
+    { texto: "Eventos online", href: "/agenda", cmsLink: "eventos-online" },
     { texto: "Seminário EDUTEC · Cultura Digital", current: true },
   ],
 

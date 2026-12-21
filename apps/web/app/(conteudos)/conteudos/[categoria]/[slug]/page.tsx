@@ -9,6 +9,7 @@ import {
   listarRelacionados,
   type ConteudoLeitura,
 } from "@/lib/conteudos";
+import { comMarca } from "@/lib/tituloPagina";
 
 import { CtaFinalConteudos } from "../../CtaFinalConteudos";
 
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const descricao = doc.seoDescricao || doc.lide;
   const autores = doc.autores.map((a) => a.nome).filter((nome) => nome.length > 0);
   return {
-    title: doc.seoTitulo || `${doc.titulo} · ${doc.tipoLabel} · Grupo NTC`,
+    title: doc.seoTitulo ? comMarca(doc.seoTitulo) : `${doc.titulo} · ${doc.tipoLabel} · Grupo NTC`,
     description: descricao,
     openGraph: {
       title: doc.titulo,

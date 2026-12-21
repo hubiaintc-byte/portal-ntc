@@ -173,7 +173,7 @@ export function montarFormsAsides(c: Contatos): readonly FormAsideConfig[] {
         ],
         // TODO: rota /agenda ainda não criada — manter href literal do protótipo
         rodapeHtml:
-          "Inscrições individuais? Acesse a <strong><a href=\"./09_Pagina_Agenda_v2.html\" style=\"color: var(--dourado-soft);\">Agenda Geral NTC →</a></strong>",
+          "Inscrições individuais? Acesse a <strong><a href=\"/agenda\" style=\"color: var(--dourado-soft);\">Agenda Geral NTC →</a></strong>",
       },
     },
     {
@@ -500,7 +500,7 @@ export function montarVerticais(c: Contatos): readonly VerticalCard[] {
       programas: "EDUTEC · PEAR · PEI · PROGE · PROGIR · EGIDE · VIVAESCOLA · PINEI · FUTURA",
       canaisHtml: canaisDaVertical(c, "educacao"),
       // TODO: rota /educacao (vertical) ainda não criada
-      conhecerHref: "./07_Pagina_Vertical_NTC_Educacao_v1.html",
+      conhecerHref: "/solucoes-estrategicas/educacao",
       conhecerCmsLink: "vertical-edu",
       propostaCmsLink: "proposta-edu",
     },
@@ -513,7 +513,7 @@ export function montarVerticais(c: Contatos): readonly VerticalCard[] {
       programas: "AGIP · LIDERA · SIGA",
       canaisHtml: canaisDaVertical(c, "gestao-publica"),
       // TODO: rota /gestao-publica (vertical) ainda não criada
-      conhecerHref: "./07_Pagina_Vertical_NTC_GestaoPublica_v1.html",
+      conhecerHref: "/solucoes-estrategicas/gestao-publica",
       conhecerCmsLink: "vertical-gov",
       propostaCmsLink: "proposta-gov",
     },
@@ -526,7 +526,7 @@ export function montarVerticais(c: Contatos): readonly VerticalCard[] {
       programas: "SIGS · PROAPS+ · PROSUS+",
       canaisHtml: canaisDaVertical(c, "saude"),
       // TODO: rota /saude (vertical) ainda não criada
-      conhecerHref: "./07_Pagina_Vertical_NTC_Saude_v1.html",
+      conhecerHref: "/solucoes-estrategicas/saude",
       conhecerCmsLink: "vertical-sau",
       propostaCmsLink: "proposta-sau",
     },

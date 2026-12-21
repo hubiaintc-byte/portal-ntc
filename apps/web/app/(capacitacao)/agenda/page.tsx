@@ -4,6 +4,7 @@ import { derivarDatasEvento } from "@/lib/cms/derivarDatasEvento";
 import { buscarOverride } from "@/lib/cms/overrideEventoOnline";
 import { carregarContatos } from "@/lib/contatos";
 import { paraCartaoAgenda } from "@/lib/eventos/adaptarParaCard";
+import { comMarca } from "@/lib/tituloPagina";
 
 import {
   EVENTOS_AGENDA,
@@ -59,7 +60,7 @@ async function aplicarOverrideCard(eventos: EventoReal[]): Promise<EventoReal[]>
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Agenda Geral NTC · Eventos, formações e jornadas com inscrições abertas",
+  title: comMarca("Agenda Geral NTC · Eventos, formações e jornadas com inscrições abertas"),
   description:
     "Encontre seminários, oficinas, cursos executivos, jornadas, simpósios e congressos do Grupo NTC nas áreas de Educação, Gestão Pública e Saúde — em formato online, presencial ou híbrido.",
 };

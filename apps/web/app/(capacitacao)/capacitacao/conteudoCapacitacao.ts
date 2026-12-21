@@ -278,7 +278,7 @@ export const modalidadesCapacitacao: ModalidadeCap[] = [
     contratacaoHtml: "<strong>Inscrição:</strong> direta no site · individual ou em grupo · com nota fiscal e empenho",
     link: {
       texto: "Ver agenda completa",
-      href: "/capacitacao/agenda",
+      href: "/agenda",
       cmsLink: "agenda-completa",
       track: "cap_modalidade_agenda",
       classe: "link-arrow",
@@ -365,7 +365,7 @@ export const vsBlocks: VsBlock[] = [
       "<strong>Capacitação</strong> é o ecossistema formativo da NTC: agenda, programas, formatos, curadoria e experiência pedagógica — toda a oferta aberta ao mercado público, organizada nesta página-mãe.",
     link: {
       texto: "Ver Agenda Geral",
-      href: "/capacitacao/agenda",
+      href: "/agenda",
       cmsLink: "agenda-completa",
       track: "cap_vs_agenda",
       classe: "link-arrow",
@@ -659,7 +659,7 @@ export const eventosCapacitacao: EventoCap[] = [
     preco: "R$ 1.490 · individual",
     cta: {
       texto: "Ver e inscrever →",
-      href: "/capacitacao/agenda#agenda-eventos",
+      href: "/agenda#agenda-eventos",
       cmsLink: "evento-PROAPS",
       track: "cap_evento_click",
       classe: "cap-evento-link",
@@ -678,7 +678,7 @@ export const eventosCapacitacao: EventoCap[] = [
     preco: "R$ 3.890 · servidor",
     cta: {
       texto: "Ver e inscrever →",
-      href: "/capacitacao/agenda#agenda-eventos",
+      href: "/agenda#agenda-eventos",
       cmsLink: "evento-PEAR",
       track: "cap_evento_click",
       classe: "cap-evento-link",
@@ -697,7 +697,7 @@ export const eventosCapacitacao: EventoCap[] = [
     preco: "R$ 1.690 · individual",
     cta: {
       texto: "Ver e inscrever →",
-      href: "/capacitacao/agenda#agenda-eventos",
+      href: "/agenda#agenda-eventos",
       cmsLink: "evento-LIDERA",
       track: "cap_evento_click",
       classe: "cap-evento-link",
@@ -707,7 +707,7 @@ export const eventosCapacitacao: EventoCap[] = [
 
 export const proximosFooterLink: LinkInterno = {
   texto: "Ver agenda completa",
-  href: "/capacitacao/agenda",
+  href: "/agenda",
   cmsLink: "agenda-completa",
   track: "cap_agenda_completa",
   classe: "btn btn--primary",
@@ -762,7 +762,7 @@ export const caminhosCapacitacao: CaminhoCap[] = [
     ],
     cta: {
       texto: "Ver agenda completa",
-      href: "/capacitacao/agenda",
+      href: "/agenda",
       cmsLink: "agenda-completa",
       track: "cap_caminho_a",
       classe: "btn btn--primary",
@@ -896,7 +896,7 @@ export const ctaFinalBtns: LinkInterno[] = [
   },
   {
     texto: "Ver agenda completa",
-    href: "/capacitacao/agenda",
+    href: "/agenda",
     cmsLink: "agenda-completa",
     track: "cap_cta_agenda",
     classe: "btn btn--ghost-light",

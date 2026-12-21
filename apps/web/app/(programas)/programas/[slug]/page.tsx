@@ -9,6 +9,7 @@ import {
 } from "@/lib/cms/programas";
 import { fundoResponsivo, imgResponsiva } from "@/lib/imagemLocal";
 import { imagemOpenGraph, urlPublicaDoSite } from "@/lib/imagemOpenGraph";
+import { comMarca } from "@/lib/tituloPagina";
 
 import { NavBarAncoras } from "./NavBarAncoras";
 import { FaqAcordeao } from "./FaqAcordeao";
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: "Programa · Grupo NTC" };
   const imagemOg = imagemOpenGraph(p.hero.bgSrc, urlPublicaDoSite());
   return {
-    title: `${p.siglaExibida} · ${p.nomeCompleto}`,
+    title: comMarca(`${p.siglaExibida} · ${p.nomeCompleto}`),
     description: primeiraFrase(p.visaoGeral.corpoHtml),
     openGraph: {
       title: `${p.siglaExibida} · ${p.nomeCompleto}`,

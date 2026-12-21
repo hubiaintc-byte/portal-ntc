@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { comMarca } from "@/lib/tituloPagina";
+
 import { MODULOS_PROGRAMAS, lookupModulo } from "./conteudoModulos";
 import { ModuloOnlineLayout } from "./ModuloOnlineLayout";
 
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const m = lookupModulo(slug, modulo);
   if (!m) return {};
   return {
-    title: m.metaTitle,
+    title: comMarca(m.metaTitle),
     description: m.metaDescription,
   };
 }

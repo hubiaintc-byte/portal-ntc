@@ -189,16 +189,6 @@ export const FILTRO_MODALIDADE: OpcaoSelect[] = [
   { value: "hibrido", label: "Híbrido" },
 ];
 
-export const FILTRO_MES: OpcaoSelect[] = [
-  { value: "", label: "Todos" },
-  { value: "2026-05", label: "Mai 2026" },
-  { value: "2026-06", label: "Jun 2026" },
-  { value: "2026-07", label: "Jul 2026" },
-  { value: "2026-08", label: "Ago 2026" },
-  { value: "2026-09", label: "Set 2026" },
-  { value: "2026-10", label: "Out 2026" },
-];
-
 export const FILTRO_PROGRAMA_GROUPS: OptgroupSelect[] = [
   {
     label: "NTC Educação",
@@ -304,14 +294,6 @@ export const LABELS = {
     salvador: "Salvador · BA",
     fortaleza: "Fortaleza · CE",
   } as Record<Exclude<CidadeSlug, "">, string>,
-  mes: {
-    "2026-05": "Mai 2026",
-    "2026-06": "Jun 2026",
-    "2026-07": "Jul 2026",
-    "2026-08": "Ago 2026",
-    "2026-09": "Set 2026",
-    "2026-10": "Out 2026",
-  } as Record<string, string>,
 };
 
 // ----------------- EMPTY STATE -----------------

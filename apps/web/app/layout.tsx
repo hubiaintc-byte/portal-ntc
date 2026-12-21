@@ -36,10 +36,9 @@ import "./home-prototipo.css";
  */
 
 export const metadata: Metadata = {
-  title: {
-    default: "Portal Grupo NTC",
-    template: "%s · Grupo NTC",
-  },
+  // Sem `template`: as páginas escrevem o título completo (ver
+  // lib/tituloPagina.ts); o modelo "%s · Grupo NTC" duplicava a marca.
+  title: "Portal Grupo NTC",
   description: "Inteligência institucional. Impacto real.",
   metadataBase: new URL(process.env.PAYLOAD_PUBLIC_FRONT_URL || "http://localhost:3000"),
   openGraph: {
