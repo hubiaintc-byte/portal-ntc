@@ -103,20 +103,22 @@ export function paraCartaoAgenda(e: Evento, ordem: number): CartaoEvento | null 
   return {
     ordem,
     area: e.area,
-    programa: programaDoFiltro(c.programaSlug),
+    programa: c.programaFiltro ?? programaDoFiltro(c.programaSlug),
     formato: c.formatoCard,
     modalidade: e.formato,
-    cidade: "",
+    cidade: c.cidade,
     mes: c.deadlineIso.slice(0, 7),
-    cargaHorariaHoras: 8,
+    cargaHorariaHoras: c.cargaHorariaHoras ?? 8,
     valorReais: c.valorReais,
     dataIso: c.deadlineIso,
     deadlineIso: c.deadlineIso,
-    tab: "abertas",
+    tab: c.inscricoesFechadas ? "em-breve" : "abertas",
     flags: [],
     keywords: c.keywords,
-    status: "abertas",
-    selo: { texto: "Inscrições abertas", classe: "status-open" },
+    status: c.inscricoesFechadas ? "em-breve" : "abertas",
+    selo: c.inscricoesFechadas
+      ? { texto: "Em breve", classe: "status-soon" }
+      : { texto: "Inscrições abertas", classe: "status-open" },
     imagemUrl: c.imagemUrl,
     dataBloco: c.diaFimDataBloco
       ? { tipo: "range", diaInicio: c.diaDataBloco, diaFim: c.diaFimDataBloco, mesAno: c.mesAnoDataBloco }
@@ -125,7 +127,7 @@ export function paraCartaoAgenda(e: Evento, ordem: number): CartaoEvento | null 
     ...(e.formato !== "online" ? { modalidadeClasseExtra: e.formato } : {}),
     formatoLabel: c.formatoLabel,
     areaLabel: areaLabel(e.area),
-    tituloHtml: e.titulo,
+    tituloHtml: c.tituloHtml ?? e.titulo,
     coordenacaoNomes: c.coordenacaoNomes,
     metaEssenciais: c.metaEssenciais,
     precoIndividualLabel: c.precoIndividualLabel,

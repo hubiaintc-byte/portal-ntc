@@ -57,6 +57,15 @@ describe("leitura de eventos pelo site", () => {
     expect(lista[0]?.card?.deadlineIso).toBe("2027-01-27");
   });
 
+  it("listarEventosSoDoCms deixa fora a inscrição fechada, salvo se pedido", async () => {
+    const FECHADA = { inscricaoAberta: { not_equals: false } };
+    find.mockResolvedValue({ docs: [] });
+    await listarEventosSoDoCms([]);
+    expect(find.mock.calls[0]?.[0].where.and).toContainEqual(FECHADA);
+    await listarEventosSoDoCms([], { incluirInscricoesFechadas: true });
+    expect(find.mock.calls[1]?.[0].where.and).not.toContainEqual(FECHADA);
+  });
+
   it("listarEventosSoDoCms devolve [] se o CMS falhar", async () => {
     find.mockRejectedValue(new Error("fora do ar"));
     await expect(listarEventosSoDoCms([])).resolves.toEqual([]);

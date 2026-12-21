@@ -74,11 +74,13 @@ export async function fetchEvento(slug: string): Promise<Evento | null> {
  * `card` de listagem montado — para a Home e a Agenda listarem evento criado
  * no painel sem deploy. `excluirSlugs` = os slugs com versão estática (esses
  * seguem o caminho estático + override). Evento com "inscrição aberta"
- * desmarcada fica fora das listas (os cards dizem "Inscrições abertas").
+ * desmarcada fica fora (a Home só mostra "Inscrições abertas"), salvo com
+ * `incluirInscricoesFechadas` — a Agenda o lista na aba "Em breve".
  * Ordem: data de início. CMS fora do ar → [] (as listas ficam só com o estático).
  */
 export async function listarEventosSoDoCms(
   excluirSlugs: readonly string[],
+  opcoes: { incluirInscricoesFechadas?: boolean } = {},
 ): Promise<Evento[]> {
   try {
     const payload = await obterPayload();
@@ -88,12 +90,12 @@ export async function listarEventosSoDoCms(
         and: [
           { _status: { equals: "published" } },
           { slug: { not_in: [...excluirSlugs] } },
-          { inscricaoAberta: { not_equals: false } },
+          ...(opcoes.incluirInscricoesFechadas ? [] : [{ inscricaoAberta: { not_equals: false } }]),
         ],
       },
       sort: "dataInicio",
       depth: 1,
-      limit: 100,
+      limit: 200,
     });
     return res.docs.flatMap((doc) => {
       const card = montarCardDoCms(doc);

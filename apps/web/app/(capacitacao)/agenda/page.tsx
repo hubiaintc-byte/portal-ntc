@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { derivarDatasEvento } from "@/lib/cms/derivarDatasEvento";
-import { listarCartoesAgendaDoCms } from "@/lib/cms/eventosAgenda";
+import { listarEventosSoDoCms } from "@/lib/cms/eventos";
 import { buscarOverride } from "@/lib/cms/overrideEventoOnline";
 import { carregarContatos } from "@/lib/contatos";
 import { paraCartaoAgenda } from "@/lib/eventos/adaptarParaCard";
@@ -91,10 +91,14 @@ export default async function AgendaPage() {
     .map((e, i) => paraCartaoAgenda(e, i + 1))
     .filter((c): c is CartaoEvento => Boolean(c));
   // Eventos publicados no painel que não estão entre os estáticos.
-  const eventosDoCms = await listarCartoesAgendaDoCms(
-    new Set(eventosReais.map((e) => e.slug)),
-    eventosEstaticos.length + 1,
-  );
+  const eventosDoCms: CartaoEvento[] = (
+    await listarEventosSoDoCms(
+      eventosReais.map((e) => e.slug),
+      { incluirInscricoesFechadas: true },
+    )
+  )
+    .map((e, i) => paraCartaoAgenda(e, eventosEstaticos.length + i + 1))
+    .filter((c): c is CartaoEvento => Boolean(c));
   const eventosAgenda = [...eventosEstaticos, ...eventosDoCms];
 
   return (

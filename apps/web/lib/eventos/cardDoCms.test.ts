@@ -1,6 +1,9 @@
 import type { Evento as EventoCMS } from "@ntc/types/payload-types";
 import { describe, expect, it } from "vitest";
 
+import type { Evento } from "@/app/(capacitacao)/agenda/[slug]/conteudoEventos";
+
+import { paraCartaoAgenda } from "./adaptarParaCard";
 import { montarCardDoCms, valorEmReais } from "./cardDoCms";
 
 const CAPA =
@@ -104,7 +107,100 @@ describe("montarCardDoCms", () => {
     expect(card?.formatoLabel).toBe("");
   });
 
+  it("programa e cidade viram valores dos filtros da agenda", () => {
+    const card = montarCardDoCms(
+      evento({
+        modalidade: "hibrido",
+        local: { cidade: "São Paulo", estado: "SP" },
+        programa: { id: 9, sigla: "PROAPS+", slug: "proaps-plus" } as EventoCMS["programa"],
+      }),
+    );
+    expect(card?.programaSlug).toBe("PROAPS+");
+    expect(card?.programaFiltro).toBe("PROAPS");
+    expect(card?.programaHref).toBe("/programas/proaps-plus");
+    expect(card?.cidade).toBe("sp");
+  });
+
+  it("filtro de programa segue o endereço, não a sigla digitada", () => {
+    const card = montarCardDoCms(
+      evento({ programa: { id: 11, sigla: "AGIR", slug: "agip" } as EventoCMS["programa"] }),
+    );
+    expect(card?.programaFiltro).toBe("AGIP");
+  });
+
+  it("online não tem cidade no filtro; carga horária vem do texto", () => {
+    const card = montarCardDoCms(evento({ local: { cidade: "Brasília" } }));
+    expect(card?.cidade).toBe("");
+    expect(card?.cargaHorariaHoras).toBe(8);
+  });
+
+  it("formatos além de seminário, oficina e curso", () => {
+    expect(montarCardDoCms(evento({ eyebrow: "Jornada nacional" }))?.formatoCard).toBe("jornada");
+    expect(montarCardDoCms(evento({ eyebrow: "Simpósio" }))?.formatoLabel).toBe("Simpósio");
+  });
+
+  it("palestrante oculto do site fica fora da coordenação", () => {
+    const card = montarCardDoCms(
+      evento({
+        palestrantes: [
+          { id: 1, nome: "Visível" },
+          { id: 2, nome: "Oculto", ocultarDoSite: true },
+        ] as EventoCMS["palestrantes"],
+      }),
+    );
+    expect(card?.coordenacaoNomes).toBe("NTC Gestão Pública · Visível");
+  });
+
+  it("título vai escapado e inscrição fechada é marcada", () => {
+    const card = montarCardDoCms(evento({ nome: "A <b>&</b>", inscricaoAberta: false }));
+    expect(card?.tituloHtml).toBe("A &lt;b&gt;&amp;&lt;/b&gt;");
+    expect(card?.inscricoesFechadas).toBe(true);
+  });
+
   it("sem data de início não gera card", () => {
     expect(montarCardDoCms(evento({ dataInicio: "" }))).toBeNull();
+  });
+});
+
+describe("paraCartaoAgenda com card do CMS", () => {
+  function eventoComCard(parcial: Partial<EventoCMS>): Evento {
+    const card = montarCardDoCms(evento(parcial));
+    return {
+      slug: "sicx-e-compras-expressas",
+      titulo: parcial.nome ?? "SICX e Compras Expressas",
+      area: "gov",
+      formato: parcial.modalidade ?? "online",
+      card: card ?? undefined,
+    } as unknown as Evento;
+  }
+
+  it("leva filtros, carga horária e título escapado para o cartão", () => {
+    const c = paraCartaoAgenda(
+      eventoComCard({
+        nome: "A & B",
+        modalidade: "presencial",
+        local: { cidade: "Recife", estado: "PE" },
+        cargaHoraria: "16 horas",
+        programa: { id: 11, sigla: "AGIR", slug: "agip" } as EventoCMS["programa"],
+      }),
+      7,
+    );
+    expect(c).toMatchObject({
+      ordem: 7,
+      programa: "AGIP",
+      cidade: "recife",
+      cargaHorariaHoras: 16,
+      tituloHtml: "A &amp; B",
+      tab: "abertas",
+      modalidadeClasseExtra: "presencial",
+    });
+    expect(c?.programaBinding.href).toBe("/programas/agip");
+  });
+
+  it("inscrição fechada vai para Em breve", () => {
+    const c = paraCartaoAgenda(eventoComCard({ inscricaoAberta: false }), 1);
+    expect(c?.tab).toBe("em-breve");
+    expect(c?.status).toBe("em-breve");
+    expect(c?.selo).toEqual({ texto: "Em breve", classe: "status-soon" });
   });
 });

@@ -1,3 +1,9 @@
+import type {
+  CidadeSlug,
+  FormatoEvento as FormatoAgenda,
+  ProgramaSlug,
+} from "@/app/(capacitacao)/agenda/conteudoAgenda";
+
 // =============================================================
 //  CONTEÚDO LITERAL DE EVENTOS DE /AGENDA/[SLUG]
 //  Tipos genéricos compartilháveis para EventoPresencial, EventoHibrido
@@ -389,9 +395,20 @@ export interface CardEvento {
   programaSlug: string;
   /** Endereço da página do programa; ausente = `/programas/<sigla em minúsculas>`. */
   programaHref?: string;
+  /**
+   * Valor do filtro "Programa" da agenda quando difere da sigla (evento do CMS:
+   * vem do endereço do programa — "proaps-plus" → "PROAPS"). Ausente = a sigla.
+   */
+  programaFiltro?: ProgramaSlug | "";
   /** "" = evento do CMS cujo cadastro não nomeia o formato. */
-  formatoCard: "seminario" | "oficina" | "curso" | "";
-  cidade: string; // "" para online
+  formatoCard: FormatoAgenda | "";
+  cidade: CidadeSlug; // "" para online
+  /** Horas para o filtro de carga horária; ausente = 8 (os estáticos são de um dia). */
+  cargaHorariaHoras?: number;
+  /** Evento do CMS com "inscrição aberta" desmarcada: na agenda vai para "Em breve". */
+  inscricoesFechadas?: boolean;
+  /** Título já escapado para o card (evento do CMS); ausente = `titulo` do evento. */
+  tituloHtml?: string;
   valorReais: number;
   deadlineIso: string; // "2026-06-15"
   keywords: string;
