@@ -1010,25 +1010,35 @@ function CardEvento({ evento: e, now }: CardEventoProps) {
       </div>
       <div className="event-body">
         <p className="event-program-link">
-          {e.formatoLabel} <span className="dot">·</span> {e.areaLabel}
+          {e.formatoLabel && (
+            <>
+              {e.formatoLabel} <span className="dot">·</span>{" "}
+            </>
+          )}
+          {e.areaLabel}
         </p>
         <h3 dangerouslySetInnerHTML={{ __html: e.tituloHtml }} />
-        <div className="event-speakers-line">
-          <span className="label">Coordenação científica</span>
-          <span className="names">{e.coordenacaoNomes}</span>
-        </div>
+        {e.coordenacaoNomes && (
+          <div className="event-speakers-line">
+            <span className="label">Coordenação científica</span>
+            <span className="names">{e.coordenacaoNomes}</span>
+          </div>
+        )}
         <div className="event-meta-essentials">
-          <span>{e.metaEssenciais[0]}</span>
-          <span>{e.metaEssenciais[1]}</span>
+          {e.metaEssenciais.filter(Boolean).map((m) => (
+            <span key={m}>{m}</span>
+          ))}
         </div>
-        <div className="event-program-binding">
-          <span className="epb-label">Integra o programa</span>
-          <span className="epb-program">
-            <a href={e.programaBinding.href} data-cms-link={e.programaBinding.cmsLink}>
-              {e.programaBinding.sigla}
-            </a>
-          </span>
-        </div>
+        {e.programaBinding.sigla && e.programaBinding.href && (
+          <div className="event-program-binding">
+            <span className="epb-label">Integra o programa</span>
+            <span className="epb-program">
+              <a href={e.programaBinding.href} data-cms-link={e.programaBinding.cmsLink}>
+                {e.programaBinding.sigla}
+              </a>
+            </span>
+          </div>
+        )}
         <div className="event-pricing">
           <span className="event-price">
             Inscrição individual<strong>{e.precoIndividualLabel}</strong>

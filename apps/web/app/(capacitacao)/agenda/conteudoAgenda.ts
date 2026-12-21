@@ -75,8 +75,8 @@ export interface CartaoEvento {
 
   // data-* attributes (preservados para CSS/seletores)
   area: AreaSlug;
-  programa: ProgramaSlug;
-  formato: FormatoEvento;
+  programa: ProgramaSlug | ""; // "" = evento do CMS sem programa no filtro
+  formato: FormatoEvento | ""; // "" = o cadastro não nomeia o formato
   modalidade: ModalidadeEvento;
   cidade: CidadeSlug;
   mes: string; // YYYY-MM
