@@ -1,5 +1,6 @@
 import type {
   CartaoEvento,
+  ProgramaSlug,
 } from "@/app/(capacitacao)/agenda/conteudoAgenda";
 import type {
   Evento,
@@ -25,6 +26,22 @@ function areaLabel(a: "edu" | "gov" | "sau"): string {
 
 type CardEvento = NonNullable<Evento["card"]>;
 
+/** Página do programa do card ("" quando o evento não tem programa vinculado). */
+function hrefPrograma(c: CardEvento): string {
+  if (!c.programaSlug) return "";
+  return c.programaHref ?? `/programas/${c.programaSlug.toLowerCase()}`;
+}
+
+const PROGRAMAS_DO_FILTRO: readonly string[] = [
+  "EDUTEC", "PEAR", "PEI", "PROGE", "PROGIR", "EGIDE", "VIVAESCOLA", "PINEI", "FUTURA",
+  "AGIP", "LIDERA", "SIGA", "SIGS", "PROAPS", "PROSUS",
+] satisfies readonly ProgramaSlug[];
+
+/** Sigla do card como valor do filtro de programa da agenda ("" se não estiver no filtro). */
+function programaDoFiltro(sigla: string): ProgramaSlug | "" {
+  return PROGRAMAS_DO_FILTRO.includes(sigla) ? (sigla as ProgramaSlug) : "";
+}
+
 /** Bloco de data dos cards da Home: intervalo quando o evento tem mais de um dia. */
 function dataCardHome(c: CardEvento): EventoCard["data"] {
   return c.diaFimDataBloco
@@ -42,13 +59,13 @@ export function paraCardHomePrincipal(e: Evento): EventoCard | null {
     imagemSrc: c.imagemUrl,
     data: dataCardHome(c),
     modalidade: { texto: c.modalidadeLabel },
-    programLink: `${c.formatoLabel} · ${areaLabel(e.area)}`,
+    programLink: [c.formatoLabel, areaLabel(e.area)].filter(Boolean).join(" · "),
     titulo: e.titulo,
     coordenacao: { label: "Coordenação", nomes: c.coordenacaoNomes },
     meta: { ch: c.metaEssenciais[0], local: c.metaEssenciais[1] },
     programaBinding: {
       sigla: c.programaSlug,
-      href: `/programas/${c.programaSlug.toLowerCase()}`,
+      href: hrefPrograma(c),
     },
     precoIndividual: c.precoIndividualLabel,
     precoInstitucional: c.precoEquipesLabel,
@@ -70,7 +87,7 @@ export function paraCardHomeSecundario(e: Evento): EventoCardSecundario | null {
     area: e.area,
     imagemSrc: c.imagemUrl,
     data: dataCardHome(c),
-    programa: `${c.formatoLabel} · ${areaLabel(e.area)}`,
+    programa: [c.formatoLabel, areaLabel(e.area)].filter(Boolean).join(" · "),
     titulo: e.titulo,
     bindingSigla: c.programaSlug,
     metaCompleto: `${c.modalidadeLabel} · ${c.metaEssenciais[0]} · ${c.precoIndividualLabel}`,
@@ -86,9 +103,9 @@ export function paraCartaoAgenda(e: Evento, ordem: number): CartaoEvento | null 
   return {
     ordem,
     area: e.area,
-    programa: c.programaSlug,
+    programa: programaDoFiltro(c.programaSlug),
     formato: c.formatoCard,
-    modalidade: "online",
+    modalidade: e.formato,
     cidade: "",
     mes: c.deadlineIso.slice(0, 7),
     cargaHorariaHoras: 8,
@@ -105,6 +122,7 @@ export function paraCartaoAgenda(e: Evento, ordem: number): CartaoEvento | null 
       ? { tipo: "range", diaInicio: c.diaDataBloco, diaFim: c.diaFimDataBloco, mesAno: c.mesAnoDataBloco }
       : { tipo: "single", dia: c.diaDataBloco, mesAno: c.mesAnoDataBloco },
     modalidadeLabel: c.modalidadeLabel,
+    ...(e.formato !== "online" ? { modalidadeClasseExtra: e.formato } : {}),
     formatoLabel: c.formatoLabel,
     areaLabel: areaLabel(e.area),
     tituloHtml: e.titulo,
@@ -114,7 +132,7 @@ export function paraCartaoAgenda(e: Evento, ordem: number): CartaoEvento | null 
     precoEquipesLabel: c.precoEquipesLabel,
     programaBinding: {
       sigla: c.programaSlug,
-      href: `/programas/${c.programaSlug.toLowerCase()}`,
+      href: hrefPrograma(c),
       cmsLink: `programa-${c.programaSlug}`,
     },
     ctaInscrever: {

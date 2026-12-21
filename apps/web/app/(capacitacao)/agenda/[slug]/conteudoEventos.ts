@@ -385,8 +385,12 @@ export interface RelatedOnline {
 // `card` não entram nas listagens. O adapter (lib/eventos/adaptarParaCard.ts)
 // deriva o resto (slug, titulo, area) do próprio evento.
 export interface CardEvento {
-  programaSlug: "EDUTEC" | "PROGE";
-  formatoCard: "seminario" | "oficina" | "curso";
+  /** Sigla do programa ("EDUTEC"); "" quando o evento (do CMS) não tem programa vinculado. */
+  programaSlug: string;
+  /** Endereço da página do programa; ausente = `/programas/<sigla em minúsculas>`. */
+  programaHref?: string;
+  /** "" = evento do CMS cujo cadastro não nomeia o formato. */
+  formatoCard: "seminario" | "oficina" | "curso" | "";
   cidade: string; // "" para online
   valorReais: number;
   deadlineIso: string; // "2026-06-15"

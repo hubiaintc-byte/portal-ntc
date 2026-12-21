@@ -21,6 +21,7 @@ import type {
   Programa,
 } from "@ntc/types/payload-types";
 
+import { montarCardDoCms } from "@/lib/eventos/cardDoCms";
 import { imagemOtimizada } from "@/lib/imagemOtimizada";
 import { obterPayload } from "../payloadClient";
 
@@ -66,6 +67,42 @@ export async function fetchEvento(slug: string): Promise<Evento | null> {
   const doc = res.docs[0];
   if (!doc) return null;
   return adaptarEvento(doc);
+}
+
+/**
+ * Eventos publicados que existem SÓ no CMS (sem versão estática), já com o
+ * `card` de listagem montado — para a Home e a Agenda listarem evento criado
+ * no painel sem deploy. `excluirSlugs` = os slugs com versão estática (esses
+ * seguem o caminho estático + override). Evento com "inscrição aberta"
+ * desmarcada fica fora das listas (os cards dizem "Inscrições abertas").
+ * Ordem: data de início. CMS fora do ar → [] (as listas ficam só com o estático).
+ */
+export async function listarEventosSoDoCms(
+  excluirSlugs: readonly string[],
+): Promise<Evento[]> {
+  try {
+    const payload = await obterPayload();
+    const res = await payload.find({
+      collection: "eventos",
+      where: {
+        and: [
+          { _status: { equals: "published" } },
+          { slug: { not_in: [...excluirSlugs] } },
+          { inscricaoAberta: { not_equals: false } },
+        ],
+      },
+      sort: "dataInicio",
+      depth: 1,
+      limit: 100,
+    });
+    return res.docs.flatMap((doc) => {
+      const card = montarCardDoCms(doc);
+      return card ? [{ ...adaptarEvento(doc), card }] : [];
+    });
+  } catch (err) {
+    console.error("[agenda] listarEventosSoDoCms falhou, listas só com o estático:", err);
+    return [];
+  }
 }
 
 // ============================================================

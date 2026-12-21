@@ -9,6 +9,7 @@ import {
   paraCardHomePrincipal,
   paraCardHomeSecundario,
 } from "@/lib/eventos/adaptarParaCard";
+import { listarEventosSoDoCms } from "@/lib/cms/eventos";
 import { buscarOverride } from "@/lib/cms/overrideEventoOnline";
 import { derivarDatasEvento } from "@/lib/cms/derivarDatasEvento";
 import { inscricoesEncerradas } from "@/lib/eventos/encerramentoInscricoes";
@@ -98,12 +99,18 @@ async function aplicarOverrideCard(eventos: EventoReal[]): Promise<EventoReal[]>
 
 export default async function HomePage() {
   // Eventos reais (EVENTOS_AGENDA via adapter) substituem os mockados.
-  // Grandes = card.destaqueHome (EDUTEC M01/M02/M04); menores = os demais (PROGE).
+  // Grandes = card.destaqueHome (EDUTEC M01/M02/M04); menores = os demais (PROGE
+  // e os eventos só do CMS, que não têm destaque).
   const eventosBase = EVENTOS_LISTAGEM.map((slug) => EVENTOS_AGENDA[slug]).filter(
     (e): e is EventoReal => Boolean(e),
   );
   const agora = new Date();
-  const eventosReais = (await aplicarOverrideCard(eventosBase)).filter(
+  // Eventos criados só no painel (sem versão estática) entram depois dos curados.
+  const [estaticos, soDoCms] = await Promise.all([
+    aplicarOverrideCard(eventosBase),
+    listarEventosSoDoCms(Object.keys(EVENTOS_AGENDA)),
+  ]);
+  const eventosReais = [...estaticos, ...soDoCms].filter(
     (e) => e.card && !inscricoesEncerradas(e.card.deadlineIso, agora),
   );
   const eventosPrincipais = eventosReais
@@ -201,12 +208,14 @@ export default async function HomePage() {
                     <span>{evt.meta.ch}</span>
                     <span>{evt.meta.local}</span>
                   </div>
-                  <div className="event-program-binding">
-                    <span className="epb-label">Integra o programa</span>
-                    <span className="epb-program">
-                      <a href={evt.programaBinding.href}>{evt.programaBinding.sigla}</a>
-                    </span>
-                  </div>
+                  {evt.programaBinding.sigla && (
+                    <div className="event-program-binding">
+                      <span className="epb-label">Integra o programa</span>
+                      <span className="epb-program">
+                        <a href={evt.programaBinding.href}>{evt.programaBinding.sigla}</a>
+                      </span>
+                    </div>
+                  )}
                   <div className="event-pricing">
                     <span className="event-price">
                       Inscrição individual<strong>{evt.precoIndividual}</strong>
@@ -284,9 +293,11 @@ export default async function HomePage() {
                     <div>
                       <p className="es-program">{evt.programa}</p>
                       <h4 className="es-title">{evt.titulo}</h4>
-                      <p className="es-program-binding">
-                        Integra o programa <strong>{evt.bindingSigla}</strong>
-                      </p>
+                      {evt.bindingSigla && (
+                        <p className="es-program-binding">
+                          Integra o programa <strong>{evt.bindingSigla}</strong>
+                        </p>
+                      )}
                     </div>
                     <div className="es-meta-row">
                       <span
