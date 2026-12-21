@@ -134,6 +134,8 @@ export interface HeroEvento {
   }>;
   h1: string;
   sub: string;
+  /** Capa do evento do CMS no fundo do topo; ausente = foto padrão do CSS. */
+  bgUrl?: string;
   programBinding: {
     texto: string;
     href: string;

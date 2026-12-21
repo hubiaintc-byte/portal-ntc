@@ -31,14 +31,18 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
   const folderCta = evento.hero.ctas[1];
 
   return (
-    <main id="main" className="event-page" data-evento={evento.slug}>
+    <main id="main" className="event-page" data-evento={evento.slug} data-area={evento.area}>
 
       {/* 2. HERO */}
       <section
         className="event-hero"
         aria-label={`${evento.titulo} ${evento.dataEvento}`}
       >
-        <div className="event-hero-bg" aria-hidden="true" />
+        <div
+          className="event-hero-bg"
+          aria-hidden="true"
+          style={evento.hero.bgUrl ? fundoResponsivo(evento.hero.bgUrl) : undefined}
+        />
         <div className="container event-hero-content fade-in">
           <div className="event-hero-tags">
             {evento.hero.tags.map((tag, i) => (
@@ -388,10 +392,12 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
                 <div className="sidebar-card-cover">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img {...imgResponsiva(evento.sidebar.coverImg, "(max-width: 1099px) 100vw, 380px")} alt={evento.titulo} loading="lazy" />
-                  <span className="sidebar-card-status">{evento.sidebar.status}</span>
+                  {evento.sidebar.status && (
+                    <span className="sidebar-card-status">{evento.sidebar.status}</span>
+                  )}
                 </div>
                 <div className="sidebar-card-body">
-                  <h3>{evento.sidebar.tituloCard}</h3>
+                  {evento.sidebar.tituloCard && <h3>{evento.sidebar.tituloCard}</h3>}
                   <div className="sidebar-rows">
                     {evento.sidebar.rows.map((row, i) => (
                       <div
@@ -404,14 +410,16 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
                     ))}
                   </div>
                 </div>
-                <div className="sidebar-includes">
-                  <h4>{evento.sidebar.includes.titulo}</h4>
-                  <ul>
-                    {evento.sidebar.includes.items.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
+                {evento.sidebar.includes.items.length > 0 && (
+                  <div className="sidebar-includes">
+                    <h4>{evento.sidebar.includes.titulo}</h4>
+                    <ul>
+                      {evento.sidebar.includes.items.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <CountdownSidebar
                   label={evento.sidebar.countdown.label}
                   dateText={evento.sidebar.countdown.dateText}
@@ -432,6 +440,7 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
                     </CtaComPrazo>
                   ))}
                 </div>
+                {evento.sidebar.share.links.length > 0 && (
                 <div className="sidebar-share">
                   <span style={{ color: "var(--prata)", marginRight: "4px" }}>
                     {evento.sidebar.share.label}
@@ -446,6 +455,7 @@ export function EventoPresencialLayout({ evento }: EventoPresencialLayoutProps) 
                     </a>
                   ))}
                 </div>
+                )}
               </div>
             </aside>
           </div>

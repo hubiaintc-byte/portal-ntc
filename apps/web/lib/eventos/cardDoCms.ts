@@ -18,7 +18,7 @@ import { imagemOtimizada } from "@/lib/imagemOtimizada";
  * início → null (não lista).
  */
 
-const FOTO_DA_VERTICAL: Record<Area["sigla"], string> = {
+export const FOTO_DA_VERTICAL: Record<Area["sigla"], string> = {
   educacao: "/img/fotos/_optimized/area-educacao.1920.webp",
   "gestao-publica": "/img/fotos/_optimized/area-gestao-publica.1920.webp",
   saude: "/img/fotos/_optimized/area-saude.1920.webp",
@@ -95,6 +95,14 @@ function semAcento(texto: string): string {
     .toLowerCase();
 }
 
+/** "Online ao vivo + replay" · "Online ao vivo" · "Híbrido" · "Presencial". */
+export function rotuloModalidade(doc: Pick<EventoCMS, "modalidade" | "replayDisponivel">): string {
+  if (doc.modalidade === "online") {
+    return doc.replayDisponivel ? "Online ao vivo + replay" : "Online ao vivo";
+  }
+  return doc.modalidade === "hibrido" ? "Híbrido" : "Presencial";
+}
+
 export function montarCardDoCms(doc: EventoCMS): CardEvento | null {
   if (!doc.dataInicio) return null;
 
@@ -118,14 +126,7 @@ export function montarCardDoCms(doc: EventoCMS): CardEvento | null {
     .filter(Boolean);
   const coordenacaoNomes = [area?.nome, juntarNomes(palestrantes)].filter(Boolean).join(" · ");
 
-  const modalidadeLabel =
-    doc.modalidade === "online"
-      ? doc.replayDisponivel
-        ? "Online ao vivo + replay"
-        : "Online ao vivo"
-      : doc.modalidade === "hibrido"
-        ? "Híbrido"
-        : "Presencial";
+  const modalidadeLabel = rotuloModalidade(doc);
 
   const cidadeUf = [doc.local?.cidade, doc.local?.estado].filter(Boolean).join("/");
   const ondeAcontece =

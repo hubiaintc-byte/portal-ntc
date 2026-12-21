@@ -1953,6 +1953,13 @@ h1, h2, h3, h4 { font-family: var(--font-serif); color: var(--tinta); margin: 0;
   --event-accent-soft: rgba(74, 106, 31, 0.55);
   --event-accent-dark: #283912;
 }
+/* Eventos de Gestão Pública (layout genérico, ex.: cadastrados só no CMS):
+   acento Cardeal — o mesmo tom do overlay de .area-card[data-vert="gov"]. */
+.event-page[data-area="gov"] {
+  --event-accent: var(--cardeal);
+  --event-accent-soft: rgba(142, 42, 28, 0.55);
+  --event-accent-dark: #6F3826;
+}
 
 /* Aplicações do acento cromático nos componentes existentes da v2 */
 .event-page .event-hero::before {

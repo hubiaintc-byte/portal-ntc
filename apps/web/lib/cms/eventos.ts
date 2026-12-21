@@ -21,16 +21,19 @@ import type {
   Programa,
 } from "@ntc/types/payload-types";
 
-import { montarCardDoCms } from "@/lib/eventos/cardDoCms";
+import { FOTO_DA_VERTICAL, montarCardDoCms, rotuloModalidade } from "@/lib/eventos/cardDoCms";
 import { imagemOtimizada } from "@/lib/imagemOtimizada";
 import { obterPayload } from "../payloadClient";
+import { derivarDatasEvento, type DatasDerivadasEvento } from "./derivarDatasEvento";
 
 import type {
   AreaVertical,
   Diferencial,
   Evento,
   EventoBase,
+  EventoMeta,
   FormatoEvento,
+  LinkInterno,
   ItemFaqEvento,
   Palestrante,
   SecaoConteudoProgramatico,
@@ -214,12 +217,21 @@ function adaptarConteudoProgramatico(doc: EventoCMS): SecaoConteudoProgramatico 
   };
 }
 
-function adaptarProgramacao(): SecaoProgramacao {
+function adaptarProgramacao(doc: EventoCMS, datas: DatasDerivadasEvento | null): SecaoProgramacao {
+  const rows = (doc.programacaoDetalhada ?? []).map((item) => ({
+    time: item.horario,
+    titulo: item.titulo,
+    descricao: item.descricao ?? "",
+  }));
   return {
     eyebrow: "Programação",
     h2: "Programação detalhada",
     intro: "",
-    dias: [],
+    // O cadastro não diz em que dia cai cada sessão: um bloco só, com a data do evento.
+    dias:
+      rows.length > 0
+        ? [{ dateBig: datas?.dataEvento ?? "", dateSub: datas?.metaSub ?? "", dayTag: "", rows }]
+        : [],
   };
 }
 
@@ -305,6 +317,102 @@ function adaptarLocal(doc: EventoCMS): SecaoLocal {
   };
 }
 
+// ------------------ Inscrição, barra e card lateral ------------------
+
+function urlDoUpload(v: EventoCMS["imagemCapa"] | EventoCMS["folderPdf"]): string | undefined {
+  return typeof v === "object" && v !== null && v.url ? v.url : undefined;
+}
+
+/** Inscrição: link externo do cadastro, se houver; senão o formulário de contato. */
+function linksDeInscricao(doc: EventoCMS): { individual: string; equipe: string } {
+  const contato = `/contato?${new URLSearchParams({
+    evento: doc.nome,
+    evento_url: `/agenda/${doc.slug}`,
+  }).toString()}`;
+  return {
+    individual: doc.linkInscricaoExterna?.trim() || contato,
+    equipe: `${contato}#tab-equipe`,
+  };
+}
+
+/** "8 horas · quatro sessões" → ["8 horas", "quatro sessões"]. */
+function partirCarga(carga: string | null | undefined): [string, string] {
+  const [principal = "", ...resto] = (carga ?? "").split(" · ");
+  return [principal.trim(), resto.join(" · ").trim()];
+}
+
+function cidadeUf(doc: EventoCMS): string {
+  return [doc.local?.cidade, doc.local?.estado].filter(Boolean).join(" · ");
+}
+
+function precoIndividual(doc: EventoCMS): string {
+  return doc.valor?.trim() || "Sob consulta";
+}
+
+function adaptarMetas(doc: EventoCMS, datas: DatasDerivadasEvento | null): EventoMeta[] {
+  const [carga, cargaSub] = partirCarga(doc.cargaHoraria);
+  const ondeSub =
+    doc.modalidade === "online" ? (doc.local?.nomeLocal ?? "") : cidadeUf(doc) || (doc.local?.nomeLocal ?? "");
+  const metas: EventoMeta[] = [];
+  if (datas) metas.push({ label: "Quando", value: datas.metaValue, valueSub: datas.metaSub });
+  metas.push({ label: "Modalidade", value: rotuloModalidade(doc), valueSub: ondeSub });
+  if (carga) metas.push({ label: "Carga horária", value: carga, valueSub: cargaSub });
+  metas.push({ label: "Inscrição individual", value: precoIndividual(doc), valueSub: "" });
+  metas.push({ label: "Equipes / órgãos", value: "Sob consulta", valueSub: "" });
+  return metas;
+}
+
+function adaptarSidebar(
+  doc: EventoCMS,
+  datas: DatasDerivadasEvento | null,
+  capa: string | undefined,
+): SidebarCard {
+  const sigla =
+    typeof doc.area === "object" && doc.area !== null ? (doc.area as Area).sigla : "educacao";
+  const links = linksDeInscricao(doc);
+  const onde =
+    doc.modalidade === "online"
+      ? doc.local?.nomeLocal
+        ? { label: "Plataforma", value: doc.local.nomeLocal }
+        : null
+      : cidadeUf(doc) || doc.local?.nomeLocal
+        ? { label: "Onde", value: cidadeUf(doc) || (doc.local?.nomeLocal ?? "") }
+        : null;
+  const rows: SidebarCard["rows"] = [];
+  if (datas) rows.push({ label: "Quando", value: datas.sidebarValue });
+  rows.push({ label: "Modalidade", value: rotuloModalidade(doc) });
+  if (doc.cargaHoraria) rows.push({ label: "Carga horária", value: doc.cargaHoraria });
+  if (onde) rows.push(onde);
+  rows.push({ label: "Individual", value: precoIndividual(doc), price: true });
+  rows.push({ label: "Equipes / órgãos", value: "Sob consulta" });
+
+  return {
+    coverImg: capa ? imagemOtimizada(capa, 828) : FOTO_DA_VERTICAL[sigla],
+    status: doc.inscricaoAberta === false ? "" : "Inscrições abertas",
+    tituloCard: "",
+    rows,
+    includes: { titulo: "", items: [] },
+    countdown: datas
+      ? {
+          label: "Prazo de inscrição",
+          dateText: datas.countdownDateText,
+          deadline: datas.deadlineISO,
+          tipo: "numerico",
+        }
+      : { label: "", dateText: "", deadline: "", tipo: "textual" },
+    acoes: [
+      { texto: "Inscrever-se", href: links.individual, cmsLink: "inscricao", classe: "btn btn--gold", arrow: true },
+      {
+        texto: "Inscrever equipe ou grupo institucional",
+        href: links.equipe,
+        cmsLink: "inscricao-equipe",
+        classe: "btn btn--secondary",
+      },
+    ],
+    share: { label: "", links: [] },
+  };
+}
+
 function adaptarHero(doc: EventoCMS, formato: FormatoEvento): HeroEvento {
   const tags: HeroEvento["tags"] = [];
   if (doc.eyebrow) {
@@ -314,12 +422,22 @@ function adaptarHero(doc: EventoCMS, formato: FormatoEvento): HeroEvento {
     formato === "online" ? "Online" : formato === "hibrido" ? "Híbrido" : "Presencial";
   tags.push({ texto: labelFormato, classe: "event-hero-format" });
 
+  const capa = urlDoUpload(doc.imagemCapa);
+  const links = linksDeInscricao(doc);
+  const ctas: LinkInterno[] = [
+    { texto: "Inscrever-se", href: links.individual, cmsLink: "inscricao", classe: "btn btn--gold", arrow: true },
+    // Sem folder, o href "#" faz a barra esconder o botão.
+    { texto: "Baixar folder", href: urlDoUpload(doc.folderPdf) ?? "#", cmsLink: "folder", classe: "btn btn--ghost-light" },
+    { texto: "Inscrever equipe ou grupo", href: links.equipe, cmsLink: "proposta-grupo", classe: "btn btn--ghost-light" },
+  ];
+
   return {
     tags,
     h1: doc.nome ?? "",
     sub: doc.resumo ?? "",
+    bgUrl: capa && imagemOtimizada(capa, 1920),
     programBinding: vinculoComPrograma(doc.programa),
-    ctas: [],
+    ctas,
   };
 }
 
@@ -341,19 +459,6 @@ export function vinculoComPrograma(programa: EventoCMS["programa"]): HeroEvento[
   };
 }
 
-function sidebarVazio(): SidebarCard {
-  return {
-    coverImg: "",
-    status: "",
-    tituloCard: "",
-    rows: [],
-    includes: { titulo: "", items: [] },
-    countdown: { label: "", dateText: "", deadline: "", tipo: "textual" },
-    acoes: [],
-    share: { label: "", links: [] },
-  };
-}
-
 // ============================================================
 // Adapter principal
 // ============================================================
@@ -361,36 +466,37 @@ function sidebarVazio(): SidebarCard {
 export function adaptarEvento(doc: EventoCMS): Evento {
   const formato = derivarFormato(doc.modalidade);
   const area = derivarArea(doc.area);
+  const datas = doc.dataInicio ? derivarDatasEvento(doc.dataInicio, doc.dataFim) : null;
 
   const base: Omit<EventoBase, "formato"> = {
     slug: doc.slug,
     titulo: doc.nome,
     subtitulo: doc.resumo ?? "",
-    dataEvento: doc.dataInicio,
+    dataEvento: datas?.dataEvento ?? doc.dataInicio,
     area,
     crumb: [],
     hero: adaptarHero(doc, formato),
-    metas: [],
+    metas: adaptarMetas(doc, datas),
     navLinks: [],
     visaoGeral: adaptarVisaoGeral(doc),
     publico: adaptarPublico(doc),
     objetivos: adaptarObjetivos(doc),
     conteudoProgramatico: adaptarConteudoProgramatico(doc),
-    programacao: adaptarProgramacao(),
+    programacao: adaptarProgramacao(doc, datas),
     palestrantes: adaptarPalestrantesSecao(doc),
     diferenciais: adaptarDiferenciais(doc),
     replayCert: adaptarReplayCert(),
     investimento: adaptarInvestimento(doc),
     faq: adaptarFaq(doc),
     ctaFinal: adaptarCtaFinal(),
-    sidebar: sidebarVazio(),
+    sidebar: adaptarSidebar(doc, datas, urlDoUpload(doc.imagemCapa)),
     relatedEvents: adaptarRelatedEvents(),
     agendaIcs: {
       titulo: doc.nome,
       descricao: doc.resumo ?? "",
       location: juntarLocal(doc.local),
-      startISO: doc.dataInicio,
-      endISO: doc.dataFim ?? doc.dataInicio,
+      startISO: datas?.icsStart ?? doc.dataInicio,
+      endISO: datas?.icsEnd ?? doc.dataFim ?? doc.dataInicio,
       filename: `${doc.slug}.ics`,
     },
   };
