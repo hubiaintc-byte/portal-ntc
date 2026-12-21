@@ -5,14 +5,12 @@ import {
   EVENTOS_AGENDA,
   EVENTOS_LISTAGEM,
 } from "@/app/(capacitacao)/agenda/[slug]/conteudoEventos";
-import {
-  paraCardHomePrincipal,
-  paraCardHomeSecundario,
-} from "@/lib/eventos/adaptarParaCard";
+import { paraCardHomePrincipal, paraCardHomeSecundario } from "@/lib/eventos/adaptarParaCard";
 import { listarEventosSoDoCms } from "@/lib/cms/eventos";
 import { buscarOverride } from "@/lib/cms/overrideEventoOnline";
 import { derivarDatasEvento } from "@/lib/cms/derivarDatasEvento";
 import { inscricoesEncerradas } from "@/lib/eventos/encerramentoInscricoes";
+import { separarEventosHome } from "@/lib/eventos/separarEventosHome";
 import { fundoResponsivo, imgResponsiva } from "@/lib/imagemLocal";
 
 import { SliderHero, type SlidePremium } from "./SliderHero";
@@ -99,8 +97,8 @@ async function aplicarOverrideCard(eventos: EventoReal[]): Promise<EventoReal[]>
 
 export default async function HomePage() {
   // Eventos reais (EVENTOS_AGENDA via adapter) substituem os mockados.
-  // Grandes = card.destaqueHome (EDUTEC M01/M02/M04); menores = os demais (PROGE
-  // e os eventos só do CMS, que não têm destaque).
+  // Grandes = card.destaqueHome (EDUTEC M01/M02/M04), completados até 3 com os
+  // próximos eventos abertos; menores = o resto (ver separarEventosHome).
   const eventosBase = EVENTOS_LISTAGEM.map((slug) => EVENTOS_AGENDA[slug]).filter(
     (e): e is EventoReal => Boolean(e),
   );
@@ -113,12 +111,11 @@ export default async function HomePage() {
   const eventosReais = [...estaticos, ...soDoCms].filter(
     (e) => e.card && !inscricoesEncerradas(e.card.deadlineIso, agora),
   );
-  const eventosPrincipais = eventosReais
-    .filter((e) => e.card?.destaqueHome)
+  const { principais, secundarios } = separarEventosHome(eventosReais);
+  const eventosPrincipais = principais
     .map(paraCardHomePrincipal)
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
-  const eventosSecundarios = eventosReais
-    .filter((e) => !e.card?.destaqueHome)
+  const eventosSecundarios = secundarios
     .map(paraCardHomeSecundario)
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
@@ -242,77 +239,79 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <div className="events-secondary fade-in">
-            <div className="events-secondary-head">
-              <div>
-                <p className="eyebrow gold">{f.eventosSecundariosCabecalho.eyebrow}</p>
-                <h3>{f.eventosSecundariosCabecalho.titulo}</h3>
+          {eventosSecundarios.length > 0 ? (
+            <div className="events-secondary fade-in">
+              <div className="events-secondary-head">
+                <div>
+                  <p className="eyebrow gold">{f.eventosSecundariosCabecalho.eyebrow}</p>
+                  <h3>{f.eventosSecundariosCabecalho.titulo}</h3>
+                </div>
+                <a className="link-arrow" href={f.eventosSecundariosCabecalho.ctaHref}>
+                  {f.eventosSecundariosCabecalho.ctaRotulo}
+                </a>
               </div>
-              <a className="link-arrow" href={f.eventosSecundariosCabecalho.ctaHref}>
-                {f.eventosSecundariosCabecalho.ctaRotulo}
-              </a>
-            </div>
 
-            <div className="events-secondary-grid">
-              {eventosSecundarios.map((evt, idx) => (
-                <article key={idx} className="event-secondary-card" data-area={evt.area}>
-                  <div className="es-cover">
-                    <div
-                      className="es-cover-img"
-                      style={fundoResponsivo(evt.imagemSrc, "miniatura")}
-                      aria-hidden="true"
-                    />
-                    <div className="es-cover-overlay" />
-                    <div className={`es-date ${evt.data.variante}`}>
-                      {evt.data.variante === "single" ? (
-                        <>
-                          <span className="day">{evt.data.dia}</span>
-                          <span className="mon-yr">{evt.data.monYr}</span>
-                        </>
-                      ) : evt.data.variante === "range" ? (
-                        <>
-                          <span className="days">
-                            {evt.data.diasInicio}
-                            <span className="dash">–</span>
-                            {evt.data.diasFim}
-                          </span>
-                          <span className="mon-yr">{evt.data.monYr}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="count">
-                            <span className="number">{evt.data.encontros?.split(" ")[0]}</span>{" "}
-                            {evt.data.encontros?.split(" ").slice(1).join(" ")}
-                          </span>
-                          <span className="period">{evt.data.periodo}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <div className="es-body">
-                    <div>
-                      <p className="es-program">{evt.programa}</p>
-                      <h4 className="es-title">{evt.titulo}</h4>
-                      {evt.bindingSigla && (
-                        <p className="es-program-binding">
-                          Integra o programa <strong>{evt.bindingSigla}</strong>
-                        </p>
-                      )}
-                    </div>
-                    <div className="es-meta-row">
-                      <span
-                        className="es-meta"
-                        dangerouslySetInnerHTML={{ __html: evt.metaCompleto }}
+              <div className="events-secondary-grid">
+                {eventosSecundarios.map((evt, idx) => (
+                  <article key={idx} className="event-secondary-card" data-area={evt.area}>
+                    <div className="es-cover">
+                      <div
+                        className="es-cover-img"
+                        style={fundoResponsivo(evt.imagemSrc, "miniatura")}
+                        aria-hidden="true"
                       />
+                      <div className="es-cover-overlay" />
+                      <div className={`es-date ${evt.data.variante}`}>
+                        {evt.data.variante === "single" ? (
+                          <>
+                            <span className="day">{evt.data.dia}</span>
+                            <span className="mon-yr">{evt.data.monYr}</span>
+                          </>
+                        ) : evt.data.variante === "range" ? (
+                          <>
+                            <span className="days">
+                              {evt.data.diasInicio}
+                              <span className="dash">–</span>
+                              {evt.data.diasFim}
+                            </span>
+                            <span className="mon-yr">{evt.data.monYr}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="count">
+                              <span className="number">{evt.data.encontros?.split(" ")[0]}</span>{" "}
+                              {evt.data.encontros?.split(" ").slice(1).join(" ")}
+                            </span>
+                            <span className="period">{evt.data.periodo}</span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <a className="es-cta" href={evt.ctaHref}>
-                      {evt.ctaRotulo}
-                    </a>
-                  </div>
-                </article>
-              ))}
+                    <div className="es-body">
+                      <div>
+                        <p className="es-program">{evt.programa}</p>
+                        <h4 className="es-title">{evt.titulo}</h4>
+                        {evt.bindingSigla && (
+                          <p className="es-program-binding">
+                            Integra o programa <strong>{evt.bindingSigla}</strong>
+                          </p>
+                        )}
+                      </div>
+                      <div className="es-meta-row">
+                        <span
+                          className="es-meta"
+                          dangerouslySetInnerHTML={{ __html: evt.metaCompleto }}
+                        />
+                      </div>
+                      <a className="es-cta" href={evt.ctaHref}>
+                        {evt.ctaRotulo}
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : null}
 
           <div className="events-prime-foot fade-in">
             <a className="btn btn--primary" href={f.eventosFooter.ctaPrincipal.href}>
@@ -567,7 +566,14 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="solutions-image">
-              <img {...imgResponsiva(f.solucoes.imagemSrc, "(max-width: 899px) 100vw, (max-width: 1199px) 45vw, 576px")} alt={f.solucoes.imagemAlt} loading="lazy" />
+              <img
+                {...imgResponsiva(
+                  f.solucoes.imagemSrc,
+                  "(max-width: 899px) 100vw, (max-width: 1199px) 45vw, 576px",
+                )}
+                alt={f.solucoes.imagemAlt}
+                loading="lazy"
+              />
             </div>
           </div>
         </div>
@@ -585,11 +591,7 @@ export default async function HomePage() {
           <div className="modes-grid fade-in">
             {f.modalidades.cards.map((m) => (
               <article key={m.titulo} className="mode-card">
-                <div
-                  className="mode-card-bg"
-                  style={fundoHome(m.imagemSrc)}
-                  aria-hidden="true"
-                />
+                <div className="mode-card-bg" style={fundoHome(m.imagemSrc)} aria-hidden="true" />
                 <div className="mode-card-overlay" />
                 <div className="mode-card-content">
                   <p className="eyebrow gold">{m.eyebrow}</p>
